@@ -404,7 +404,12 @@ export function initLttModule(
     }
     if (badgeEl) {
       if (metricMode === 'share') {
-        badgeEl.textContent = '100% stacked share · Hover anywhere to scrub exact century leaderboard';
+        badgeEl.textContent =
+          smoothMode === 'ci'
+            ? '100% stacked share · Full 68% CI · Hover to scrub century leaderboard'
+            : smoothMode === 'light'
+              ? '100% stacked share · 100-yr pulses (CI-stabilized in sparse eras)'
+              : 'Exact century % share · Hatched slots = 0 splits dated to century';
       } else {
         const mPrefix = metricMode === 'rate' ? 'Normalized by active branches · ' : '';
         badgeEl.textContent =
@@ -574,23 +579,54 @@ export function initLttModule(
 
     const keys = availableStackKeys.filter((k) => activeKeys.has(k));
     const effectiveKeys = keys.length > 0 ? keys : availableStackKeys;
+    const binSupport: number[] = [];
+    const binRawSum: number[] = [];
+
     const rows: Record<string, number>[] = bins.map((b, i) => {
       const row: Record<string, number> = { year: b };
-      let sum = 0;
+      const rawVals: Record<string, number> = {};
+      const lightVals: Record<string, number> = {};
+      const ciVals: Record<string, number> = {};
+      let sumRaw = 0;
+      let sumLight = 0;
+      let sumCi = 0;
+
       for (const k of effectiveKeys) {
         const s = data.ltt.series[k];
-        const v =
-          smoothMode === 'light'
-            ? s.light_smoothed_per_century[i]
-            : smoothMode === 'raw'
-              ? s.raw_per_century[i]
-              : s.ci_smoothed_per_century[i];
-        row[k] = Math.max(0, v);
-        sum += row[k];
+        rawVals[k] = Math.max(0, s.raw_per_century[i]);
+        lightVals[k] = Math.max(0, s.light_smoothed_per_century[i]);
+        ciVals[k] = Math.max(0, s.ci_smoothed_per_century[i]);
+        sumRaw += rawVals[k];
+        sumLight += lightVals[k];
+        sumCi += ciVals[k];
       }
-      // Normalize to 0..100% across active clades
-      for (const k of effectiveKeys) {
-        row[k] = sum > 0.05 ? (row[k] / sum) * 100 : 0;
+
+      binRawSum.push(sumRaw);
+      if (smoothMode === 'raw') {
+        binSupport.push(sumRaw);
+        for (const k of effectiveKeys) {
+          row[k] = sumRaw > 0 ? (rawVals[k] / sumRaw) * 100 : 0;
+        }
+      } else if (smoothMode === 'light') {
+        binSupport.push(sumLight);
+        // Empirical-Bayes stabilization toward the 68% CI share in sparse bins (sumLight < 2.5)
+        // prevents abrupt 0% voids and N=1 volcano spikes while keeping pure 100-yr pulses everywhere sumLight >= 2.5
+        const blend = Math.min(1, sumLight / 2.5);
+        for (const k of effectiveKeys) {
+          const lShare = sumLight > 0 ? (lightVals[k] / sumLight) * 100 : 0;
+          const cShare = sumCi > 0 ? (ciVals[k] / sumCi) * 100 : 0;
+          row[k] =
+            sumLight > 0 && sumCi > 0
+              ? blend * lShare + (1 - blend) * cShare
+              : sumLight > 0
+                ? lShare
+                : cShare;
+        }
+      } else {
+        binSupport.push(sumCi);
+        for (const k of effectiveKeys) {
+          row[k] = sumCi > 0.001 ? (ciVals[k] / sumCi) * 100 : 0;
+        }
       }
       return row;
     });
@@ -599,24 +635,90 @@ export function initLttModule(
     const x = d3.scaleLinear().domain([bins[0], bins[n - 1]]).range([m.left, W - m.right]);
     const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
 
-    const areaGen = d3
-      .area<d3.SeriesPoint<Record<string, number>>>()
-      .x((d) => x(d.data.year))
-      .y0((d) => y(d[0]))
-      .y1((d) => y(d[1]))
-      .curve(smoothMode === 'raw' ? d3.curveStep : d3.curveMonotoneX);
+    // Subtle hatched pattern for empty-data slots (0 splits dated to a century in Exact counts mode)
+    const defs = svg.append('defs');
+    const emptyPat = defs
+      .append('pattern')
+      .attr('id', 'ltt-empty-slot-hatch')
+      .attr('width', 8)
+      .attr('height', 8)
+      .attr('patternUnits', 'userSpaceOnUse')
+      .attr('patternTransform', 'rotate(45)');
+    emptyPat.append('rect').attr('width', 8).attr('height', 8).attr('fill', '#f8fafc');
+    emptyPat.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 8).attr('stroke', '#e2e8f0').attr('stroke-width', 2);
 
-    // Stacked ribbons
+    // Light backdrop across plot area so sparse-filtered subsets never look broken
     svg
-      .append('g')
-      .selectAll('path')
-      .data(stacked)
-      .join('path')
-      .attr('d', areaGen)
-      .attr('fill', (d) => data.ltt.series[d.key].color)
-      .attr('fill-opacity', 0.88)
-      .attr('stroke', '#ffffff')
-      .attr('stroke-width', 0.7);
+      .append('rect')
+      .attr('x', m.left)
+      .attr('y', m.top)
+      .attr('width', W - m.left - m.right)
+      .attr('height', H - m.top - m.bottom)
+      .attr('fill', '#f8fafc');
+
+    if (smoothMode === 'raw') {
+      // Discrete 100% stacked century bars + hatched empty-century slots
+      const stepPx = (W - m.left - m.right) / Math.max(1, n - 1);
+      const barBounds = bins.map((b, i) => {
+        const x0 = i === 0 ? m.left : x(b) - stepPx / 2 + 0.5;
+        const x1 = i === n - 1 ? W - m.right : x(b) + stepPx / 2 - 0.5;
+        return { x0, w: Math.max(2, x1 - x0) };
+      });
+
+      const emptyG = svg.append('g');
+      for (let i = 0; i < n; i++) {
+        if (binRawSum[i] === 0) {
+          emptyG
+            .append('rect')
+            .attr('x', barBounds[i].x0)
+            .attr('y', m.top)
+            .attr('width', barBounds[i].w)
+            .attr('height', H - m.top - m.bottom)
+            .attr('fill', 'url(#ltt-empty-slot-hatch)')
+            .attr('stroke', '#e2e8f0')
+            .attr('stroke-width', 0.5);
+        }
+      }
+
+      const barsG = svg.append('g');
+      for (const layer of stacked) {
+        const col = data.ltt.series[layer.key].color;
+        for (let i = 0; i < n; i++) {
+          const v0 = layer[i][0];
+          const v1 = layer[i][1];
+          if (v1 - v0 <= 0.01) continue;
+          barsG
+            .append('rect')
+            .attr('x', barBounds[i].x0)
+            .attr('y', y(v1))
+            .attr('width', barBounds[i].w)
+            .attr('height', Math.max(0.5, y(v0) - y(v1)))
+            .attr('fill', col)
+            .attr('fill-opacity', 0.9)
+            .attr('stroke', '#ffffff')
+            .attr('stroke-width', 0.55);
+        }
+      }
+    } else {
+      const areaGen = d3
+        .area<d3.SeriesPoint<Record<string, number>>>()
+        .x((d) => x(d.data.year))
+        .y0((d) => y(d[0]))
+        .y1((d) => y(d[1]))
+        .curve(d3.curveMonotoneX);
+
+      // Stacked ribbons
+      svg
+        .append('g')
+        .selectAll('path')
+        .data(stacked)
+        .join('path')
+        .attr('d', areaGen)
+        .attr('fill', (d) => data.ltt.series[d.key].color)
+        .attr('fill-opacity', 0.88)
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 0.7);
+    }
 
     // Subtle era boundary ticks inside chart
     for (const act of STORY_ACTS) {
@@ -634,37 +736,61 @@ export function initLttModule(
       }
     }
 
-    // Direct in-ribbon labels placed comfortably inside each branch's widest interior span
+    // Direct in-ribbon labels with sample-size guard and bounding-box collision avoidance
     const labelG = svg.append('g').style('pointer-events', 'none');
-    const padEdge = Math.min(5, Math.floor(bins.length / 8));
-    for (const layer of stacked) {
-      let bestI = -1;
-      let bestH = 0;
-      for (let i = padEdge; i < layer.length - padEdge; i++) {
-        const thick = layer[i][1] - layer[i][0];
-        if (thick > bestH) {
-          bestH = thick;
-          bestI = i;
+    const padEdge = Math.min(4, Math.floor(bins.length / 10));
+    const minSupport = smoothMode === 'raw' ? 3 : smoothMode === 'light' ? 2.5 : 0.3;
+
+    type LabelCand = { i: number; thick: number; score: number };
+    const layerCands = stacked
+      .map((layer) => {
+        const cands: LabelCand[] = [];
+        for (let i = padEdge; i < layer.length - padEdge; i++) {
+          if (binSupport[i] < minSupport) continue;
+          const thick = layer[i][1] - layer[i][0];
+          if (thick < 12) continue;
+          const prevT = i > 0 ? layer[i - 1][1] - layer[i - 1][0] : 0;
+          const nextT = i < layer.length - 1 ? layer[i + 1][1] - layer[i + 1][0] : 0;
+          const score = thick + 0.35 * Math.min(prevT, nextT);
+          cands.push({ i, thick, score });
         }
-      }
-      if (bestI >= 0 && bestH >= 11) {
-        const pt = layer[bestI];
-        const rawCx = x(pt.data.year);
-        const cx = Math.max(m.left + 72, Math.min(W - m.right - 72, rawCx));
+        cands.sort((a, b) => b.score - a.score);
+        return { layer, cands, bestScore: cands[0]?.score ?? 0 };
+      })
+      .filter((item) => item.cands.length > 0)
+      .sort((a, b) => b.bestScore - a.bestScore);
+
+    const placedBoxes: Array<{ x0: number; x1: number; y0: number; y1: number }> = [];
+    for (const { layer, cands } of layerCands) {
+      const lbl = data.ltt.series[layer.key].short_label;
+      for (const c of cands) {
+        const pt = layer[c.i];
+        const fontSize = c.thick >= 22 ? 12 : 10;
+        const textStr = `${lbl} (${Math.round(c.thick)}%)`;
+        const halfW = (textStr.length * fontSize * 0.58) / 2 + 8;
+        const halfH = fontSize * 0.72 + 4;
+        const cx = Math.max(m.left + halfW + 4, Math.min(W - m.right - halfW - 4, x(pt.data.year)));
         const cy = y((pt[0] + pt[1]) / 2);
-        const lbl = data.ltt.series[layer.key].short_label;
+        if (cy - halfH < m.top + 2 || cy + halfH > H - m.bottom - 2) continue;
+        const box = { x0: cx - halfW, x1: cx + halfW, y0: cy - halfH, y1: cy + halfH };
+        const collides = placedBoxes.some(
+          (b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1),
+        );
+        if (collides) continue;
+        placedBoxes.push(box);
         labelG
           .append('text')
           .attr('x', cx)
           .attr('y', cy + 4)
           .attr('text-anchor', 'middle')
-          .attr('font-size', bestH >= 22 ? 12 : 10)
+          .attr('font-size', fontSize)
           .attr('font-weight', 800)
           .attr('fill', '#ffffff')
           .attr('paint-order', 'stroke')
-          .attr('stroke', 'rgba(15,23,42,0.45)')
+          .attr('stroke', 'rgba(15,23,42,0.5)')
           .attr('stroke-width', 3)
-          .text(`${lbl} (${Math.round(bestH)}%)`);
+          .text(textStr);
+        break;
       }
     }
 
@@ -714,12 +840,14 @@ export function initLttModule(
           .sort((a, b) => b.pct - a.pct)
           .slice(0, 6);
 
-        const lines = sorted
-          .map(
-            (r) =>
-              `<div style="display:flex;justify-content:space-between;gap:10px;"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:5px;"></span><b>${r.lbl}</b></span><span><b>${r.pct.toFixed(0)}%</b> <span style="opacity:0.75;">(${r.raw} raw)</span></span></div>`,
-          )
-          .join('');
+        const lines = sorted.length
+          ? sorted
+              .map(
+                (r) =>
+                  `<div style="display:flex;justify-content:space-between;gap:10px;"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:5px;"></span><b>${r.lbl}</b></span><span><b>${r.pct.toFixed(0)}%</b> <span style="opacity:0.75;">(${r.raw} raw)</span></span></div>`,
+              )
+              .join('')
+          : `<div style="opacity:0.78;font-style:italic;">No macro splits dated to this century</div>`;
         showTip(
           ev,
           `<div style="margin-bottom:4px;"><strong>${fmtYear(snapYr)} Century</strong> &middot; ${allS.raw_per_century[idx]} raw splits</div>${lines}`,
