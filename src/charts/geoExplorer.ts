@@ -399,7 +399,142 @@ export function initGeoExplorerModule(
     renderHeatmap();
   });
 
+  // 4. Testing Bias vs. Demographic Reality (FTDNA Kit Share vs. Estimated Living Old-World Men)
+  function renderBiasChart() {
+    const container = document.getElementById('r1b-bias-chart');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const majorKeys = ['R-L21', 'R-U106', 'R-DF27', 'R-U152', 'R-Z2103', 'R-DF19', 'R-S1194', 'R-L238', 'R-V88'];
+    const items = majorKeys
+      .map((k) => cladeMap.get(k))
+      .filter((c): c is MajorClade => Boolean(c))
+      .map((c) => {
+        const estMen = c.countries
+          .filter((x) => !x.is_diaspora && x.est_living_men !== null)
+          .reduce((acc, x) => acc + (x.est_living_men || 0), 0);
+        return { clade: c.clade, color: c.color, kits: c.global_testers, estMen };
+      });
+
+    const sumKits = d3.sum(items, (d) => d.kits) || 1;
+    const sumMen = d3.sum(items, (d) => d.estMen) || 1;
+    const rows = items
+      .map((d) => ({
+        ...d,
+        kitPct: (d.kits / sumKits) * 100,
+        menPct: (d.estMen / sumMen) * 100,
+        delta: (d.estMen / sumMen) * 100 - (d.kits / sumKits) * 100,
+      }))
+      .sort((a, b) => b.menPct - a.menPct);
+
+    const W = Math.max(container.clientWidth || 620, 360);
+    const rowH = 38;
+    const m = { top: 24, right: 130, bottom: 32, left: 78 };
+    const H = rows.length * rowH + m.top + m.bottom;
+
+    const svg = d3
+      .select(container)
+      .append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%')
+      .style('height', 'auto');
+
+    const maxP = d3.max(rows, (d) => Math.max(d.kitPct, d.menPct)) || 40;
+    const x = d3.scaleLinear().domain([0, maxP * 1.12]).nice().range([m.left, W - m.right]);
+    const y = d3.scaleBand<string>().domain(rows.map((d) => d.clade)).range([m.top, H - m.bottom]).padding(0.24);
+
+    // Legend top-left
+    const lg = svg.append('g').attr('transform', `translate(${m.left}, 12)`);
+    lg.append('rect').attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#94a3b8');
+    lg.append('text').attr('x', 15).attr('y', 0).attr('font-size', 10).attr('fill', '#475569').text('Share of FTDNA Kits (%)');
+    lg.append('rect').attr('x', 155).attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#1d4ed8');
+    lg.append('text').attr('x', 170).attr('y', 0).attr('font-size', 10).attr('font-weight', 700).attr('fill', '#0f172a').text('Share of Est. Old-World Living Men (%)');
+
+    svg
+      .append('g')
+      .attr('stroke', '#e2e8f0')
+      .attr('stroke-dasharray', '2,3')
+      .selectAll('line')
+      .data(x.ticks(5))
+      .join('line')
+      .attr('x1', (d) => x(d))
+      .attr('x2', (d) => x(d))
+      .attr('y1', m.top)
+      .attr('y2', H - m.bottom);
+
+    const bh = Math.max(7, y.bandwidth() / 2 - 1);
+    for (const d of rows) {
+      const y0 = y(d.clade)!;
+      // Grey bar: FTDNA kit share
+      svg
+        .append('rect')
+        .attr('x', m.left)
+        .attr('y', y0)
+        .attr('width', Math.max(2, x(d.kitPct) - m.left))
+        .attr('height', bh)
+        .attr('fill', '#94a3b8')
+        .attr('rx', 2)
+        .style('cursor', 'pointer')
+        .on('mousemove', (ev) => {
+          showTip(
+            ev,
+            `<strong><code>${d.clade}</code></strong><br/>FTDNA Kits: <b>${d.kits.toLocaleString()}</b> (<b>${d.kitPct.toFixed(1)}%</b> of major clades)<br/>Est. Old-World Living Men: <b>${fmtMen(d.estMen)}</b> (<b>${d.menPct.toFixed(1)}%</b>)<br/>Testing-bias shift: <b>${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts</b>`,
+          );
+        })
+        .on('mouseleave', hideTip);
+
+      // Colored bar: Population-weighted living men share
+      svg
+        .append('rect')
+        .attr('x', m.left)
+        .attr('y', y0 + bh + 2)
+        .attr('width', Math.max(2, x(d.menPct) - m.left))
+        .attr('height', bh)
+        .attr('fill', d.color)
+        .attr('rx', 2)
+        .style('cursor', 'pointer')
+        .on('click', () => selectClade(d.clade))
+        .on('mousemove', (ev) => {
+          showTip(
+            ev,
+            `<strong><code>${d.clade}</code></strong><br/>Est. Old-World Living Men: <b>${fmtMen(d.estMen)}</b> (<b>${d.menPct.toFixed(1)}%</b>)<br/>FTDNA Kits: <b>${d.kits.toLocaleString()}</b> (<b>${d.kitPct.toFixed(1)}%</b>)<br/>Testing-bias shift: <b>${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts</b>`,
+          );
+        })
+        .on('mouseleave', hideTip);
+
+      const maxX = Math.max(x(d.kitPct), x(d.menPct));
+      const sign = d.delta >= 0 ? '+' : '';
+      svg
+        .append('text')
+        .attr('x', maxX + 6)
+        .attr('y', y0 + y.bandwidth() / 2 + 4)
+        .attr('font-size', 10)
+        .attr('font-weight', 700)
+        .attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569')
+        .text(`${fmtMen(d.estMen)} (${sign}${d.delta.toFixed(1)} pts)`);
+    }
+
+    svg
+      .append('g')
+      .attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).tickSize(0))
+      .selectAll('text')
+      .attr('font-size', 11)
+      .attr('font-weight', 700)
+      .attr('fill', '#0f172a')
+      .attr('dx', -6);
+
+    svg
+      .append('g')
+      .attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(5).tickFormat((d) => `${d}%`))
+      .selectAll('text')
+      .attr('font-size', 10)
+      .attr('fill', '#475569');
+  }
+
   renderHeatmap();
+  renderBiasChart();
   renderGeoChart();
   renderMatrixTable();
 
@@ -407,6 +542,7 @@ export function initGeoExplorerModule(
     selectClade,
     rerender: () => {
       renderHeatmap();
+      renderBiasChart();
       renderGeoChart();
     },
   };

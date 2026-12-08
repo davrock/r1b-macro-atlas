@@ -16,6 +16,7 @@ import websocket
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
+POSTER_DIR = ROOT / "poster"
 VERIFY_DIR = Path("/tmp/r1b-macro-verify")
 
 
@@ -126,6 +127,7 @@ def wait_for(sess: CdpSession, expr: str, timeout=12.0):
 
 
 def main():
+    POSTER_DIR.mkdir(exist_ok=True)
     VERIFY_DIR.mkdir(exist_ok=True)
     httpd, port = start_server()
     base_url = f"http://127.0.0.1:{port}"
@@ -133,6 +135,37 @@ def main():
     print(f"Serving dist/ at {base_url} | Headless CDP at {cdp_base}")
 
     try:
+        # 1. Render 1-page Poster PNG (3200x2240 @ 2x) + Vector PDF
+        ps = CdpSession(cdp_base, f"{base_url}/poster.html")
+        try:
+            ps.send("Page.enable")
+            ps.send("Runtime.enable")
+            ps.send("Log.enable")
+            ps.send(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": 1600, "height": 1120, "deviceScaleFactor": 2, "mobile": False},
+            )
+            ok = wait_for(ps, "document.body.dataset.posterReady === 'true'", timeout=12.0)
+            assert ok, f"Poster did not boot; errors={ps.errors}"
+            time.sleep(0.25)
+            shot = ps.send(
+                "Page.captureScreenshot",
+                {"format": "png", "clip": {"x": 0, "y": 0, "width": 1600, "height": 1120, "scale": 1}, "captureBeyondViewport": True},
+            )
+            png_path = POSTER_DIR / "R1b-Macro-Atlas-2026-12.png"
+            png_path.write_bytes(base64.b64decode(shot["data"]))
+            print(f"  Wrote {png_path} ({png_path.stat().st_size:,} bytes)")
+            pdf = ps.send(
+                "Page.printToPDF",
+                {"landscape": False, "printBackground": True, "paperWidth": 1600 / 96.0, "paperHeight": 1120 / 96.0, "marginTop": 0, "marginBottom": 0, "marginLeft": 0, "marginRight": 0, "preferCSSPageSize": True, "scale": 1.0},
+            )
+            pdf_path = POSTER_DIR / "R1b-Macro-Atlas-2026-12.pdf"
+            pdf_path.write_bytes(base64.b64decode(pdf["data"]))
+            print(f"  Wrote {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
+            assert len(ps.errors) == 0, f"Poster JS errors: {ps.errors}"
+        finally:
+            ps.close()
+
         app = CdpSession(cdp_base, f"{base_url}/index.html")
         try:
             app.send("Page.enable")

@@ -12,6 +12,19 @@
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
+    <nav class="tier-bar" aria-label="Y-DNA Atlas Suite navigation">
+      <div class="tier-bar-inner">
+        <div class="tier-crumbs">
+          <span style="font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-right:0.3rem;">Y-DNA Atlas Suite:</span>
+          <a class="tier-link" href="https://davrock.github.io/ydna-world-atlas/">Tier 1 &middot; World Y-DNA (A0-T)</a>
+          <span class="tier-sep">&rsaquo;</span>
+          <span class="tier-current">Tier 2 &middot; Macro R1b (R-M343)</span>
+          <span class="tier-sep">&rsaquo;</span>
+          <a class="tier-link" href="https://davrock.github.io/r-s1194-atlas/">Tier 3 &middot; Deep R-S1194</a>
+        </div>
+        <span style="color:#94a3b8;">Zoom from humankind down to individual SNP subclades</span>
+      </div>
+    </nav>
     <header class="site-header">
       <div class="container header-inner">
         <div>
@@ -27,7 +40,7 @@
         </div>
         <div class="header-actions">
           <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
-          <a class="btn-secondary" href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">Deep R-S1194 Atlas &nearr;</a>
+          <a class="btn-secondary" href="./poster.html" target="_blank" rel="noopener">Print / 1-Page Poster</a>
           <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
         </div>
       </div>
@@ -366,6 +379,10 @@
                 <button type="button" class="seg-btn" data-map-view="old-world">Full Old World</button>
               </div>
               <label class="toggle-chip">
+                <input type="checkbox" id="anc-show-arrows" checked />
+                <span>Migration centroid vectors</span>
+              </label>
+              <label class="toggle-chip">
                 <input type="checkbox" id="anc-show-uncertain" checked />
                 <span>Show basal/uncertain calls</span>
               </label>
@@ -392,6 +409,14 @@
                 <span class="readout-sub" id="anc-count-label">—</span>
               </div>
             </div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title-row">
+              <h3>Archaeological Culture Horizons (Click any horizon to filter map &amp; table)</h3>
+              <span class="badge-neutral">Stacked bars show exact R1b clade composition of each archaeological culture</span>
+            </div>
+            <div id="anc-culture-grid" class="culture-grid"></div>
           </div>
 
           <div class="map-layout">
@@ -481,6 +506,18 @@
           </div>
 
           <div class="card">
+            <div class="chart-title-row">
+              <h3>Testing Bias vs. Demographic Reality: FTDNA Kits vs. Estimated Living Old-World Men</h3>
+              <span class="badge-neutral">Shows how correcting France/Germany/Spain/Italy under-testing reshapes R1b</span>
+            </div>
+            <p class="small-note">
+              Grey bars show each clade's share of FTDNA kits; colored bars show its share of population-weighted Old-World living male carriers.
+              Notice <strong>R-U106</strong>, <strong>R-DF27</strong>, and <strong>R-U152</strong> surge upward while heavily tested <strong>R-L21</strong> steps down. Click any bar to inspect below.
+            </p>
+            <div id="r1b-bias-chart"></div>
+          </div>
+
+          <div class="card">
             <div class="triage-controls">
               <label for="geo-clade-select" class="lookup-label">Inspect Clade:</label>
               <select id="geo-clade-select" class="select-input"></select>
@@ -556,6 +593,22 @@
               </div>
             </div>
             <div id="cmp-output"></div>
+          </div>
+
+          <div class="card">
+            <h3>FTDNA R1b Subclade Group Project Directory</h3>
+            <p class="small-note">Know your major R1b branch? Join its dedicated FTDNA volunteer research project alongside the main R1b ALL Subclades group.</p>
+            <div class="proj-dir-grid">
+              <a class="proj-dir-card" style="border-left-color:#16A34A;" href="https://www.familytreedna.com/groups/r-1b-l21/about" target="_blank" rel="noopener"><strong>R-L21 &amp; Subclades &nearr;</strong><span>Insular Celtic / Atlantic (Ireland, Britain, Brittany)</span></a>
+              <a class="proj-dir-card" style="border-left-color:#2563EB;" href="https://www.familytreedna.com/groups/u106/about" target="_blank" rel="noopener"><strong>R-U106 &amp; Subclades &nearr;</strong><span>North Sea / Germanic / Low Countries / England</span></a>
+              <a class="proj-dir-card" style="border-left-color:#DC2626;" href="https://www.familytreedna.com/groups/r-1b-df27/about" target="_blank" rel="noopener"><strong>R-DF27 &amp; Subclades &nearr;</strong><span>Iberia, Gascony, Atlantic Europe &amp; Americas</span></a>
+              <a class="proj-dir-card" style="border-left-color:#D97706;" href="https://www.familytreedna.com/groups/r-1b-u152/about" target="_blank" rel="noopener"><strong>R-U152 &amp; Subclades &nearr;</strong><span>Alpine, Italic, Gaulish, Swiss &amp; Rhine</span></a>
+              <a class="proj-dir-card" style="border-left-color:#7C3AED;" href="https://www.familytreedna.com/groups/r-1b-z2103/about" target="_blank" rel="noopener"><strong>R-Z2103 &amp; Subclades &nearr;</strong><span>Yamnaya Steppe, Balkans, Armenia &amp; Volga</span></a>
+              <a class="proj-dir-card" style="border-left-color:#0891B2;" href="https://www.familytreedna.com/groups/df19/about" target="_blank" rel="noopener"><strong>R-DF19 &amp; Subclades &nearr;</strong><span>North Sea, Low Countries, Germany &amp; Britain</span></a>
+              <a class="proj-dir-card" style="border-left-color:#0D9488;" href="https://www.familytreedna.com/groups/r-s1194/about" target="_blank" rel="noopener"><strong>R-S1194 &amp; Subclades &nearr;</strong><span>Rhine–North Sea corridor (+ Deep Atlas)</span></a>
+              <a class="proj-dir-card" style="border-left-color:#4F46E5;" href="https://www.familytreedna.com/groups/r-l238/about" target="_blank" rel="noopener"><strong>R-L238 &amp; Subclades &nearr;</strong><span>Nordic / Scandinavian Bronze Age branch</span></a>
+              <a class="proj-dir-card" style="border-left-color:#B45309;" href="https://www.familytreedna.com/groups/r-1b-v88/about" target="_blank" rel="noopener"><strong>R-V88 &amp; Subclades &nearr;</strong><span>Saharan, Levantine, Sardinian &amp; Mediterranean</span></a>
+            </div>
           </div>
 
           <div class="card">

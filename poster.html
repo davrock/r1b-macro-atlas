@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Macro R1b Phylogeny, Comparative Waves &amp; Ancient DNA Atlas — 1-Page Poster</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M9 24V8h7.5a5 5 0 0 1 0 10H13v6H9zm4-9h3.2a2 2 0 1 0 0-4H13v4zm6 3l5 6h-4.4l-4.6-6h4z' fill='%2393c5fd'/%3E%3C/svg%3E" />
+    <style>
+      @page { size: 1600px 1120px; margin: 0; }
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #e2e8f0;
+        color: #0f172a;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .poster-canvas {
+        width: 1600px;
+        height: 1120px;
+        margin: 0 auto;
+        background: #faf9f6;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        overflow: hidden;
+      }
+      .poster-header {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 16px 26px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        border-bottom: 4px solid #1d4ed8;
+      }
+      .eyebrow { margin: 0 0 3px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; }
+      .poster-header h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; line-height: 1.15; }
+      .poster-sub { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+      .kpi-row { display: flex; gap: 9px; flex-shrink: 0; }
+      .kpi-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(148,163,184,0.3); border-radius: 7px; padding: 6px 11px; min-width: 122px; }
+      .kpi-box.accent { background: rgba(29,78,216,0.34); border-color: rgba(147,197,253,0.55); }
+      .kpi-k { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700; }
+      .kpi-v { display: block; font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      .kpi-s { display: block; font-size: 9.5px; color: #cbd5e1; }
+
+      .poster-grid {
+        display: grid;
+        grid-template-columns: 1.04fr 0.96fr;
+        grid-template-rows: 1.03fr 0.97fr;
+        gap: 13px;
+        padding: 13px 18px;
+        min-height: 0;
+      }
+      .panel {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px 14px 9px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+      }
+      .panel-title { margin: 0; font-family: Georgia, serif; font-size: 14.5px; font-weight: 700; color: #0f172a; }
+      .panel-tag { font-size: 10px; font-weight: 700; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 2px 8px; }
+      .panel-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .panel-note { margin: 4px 0 0; font-size: 10px; color: #475569; line-height: 1.35; }
+      .legend-inline { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 10px; margin-bottom: 4px; color: #334155; }
+      .ldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+
+      .hm-table { width: 100%; border-collapse: collapse; font-size: 10px; font-variant-numeric: tabular-nums; }
+      .hm-table th, .hm-table td { padding: 3.5px 4px; border: 1px solid #e2e8f0; text-align: center; }
+      .hm-table th:first-child, .hm-table td:first-child { text-align: left; padding-left: 6px; font-weight: 700; background: #f8fafc; color: #0f172a; white-space: nowrap; }
+      .hm-table thead th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+
+      .poster-footer {
+        background: #0f172a;
+        color: #cbd5e1;
+        padding: 8px 24px;
+        font-size: 10.5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .poster-footer strong { color: #ffffff; }
+      .poster-footer a { color: #93c5fd; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="poster-canvas">
+      <header class="poster-header">
+        <div>
+          <p class="eyebrow">Y-DNA Haplogroup R1b (R-M343) &bull; Macro Comparative Atlas &bull; 100% Aggregate &amp; GDPR-Clean</p>
+          <h1>Macro R1b Phylogeny, 5-Act Diversification &amp; Ancient DNA Atlas</h1>
+          <p class="poster-sub">
+            Comparing R-L21, R-U106, R-DF27, R-U152, R-Z2103, R-DF19, R-S1194, R-L238 &amp; R-V88 across 302,358 SNP-tested men (FTDNA Discover <span id="p-ver">v2026.11.29</span>)
+          </p>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box"><span class="kpi-k">Global R1b</span><span class="kpi-v" id="p-kpi-tot">302,358</span><span class="kpi-s">SNP-tested men</span></div>
+          <div class="kpi-box"><span class="kpi-k">Macro Backbone</span><span class="kpi-v" id="p-kpi-clades">919</span><span class="kpi-s">190 nodes expanded</span></div>
+          <div class="kpi-box"><span class="kpi-k">R-M269 Bottleneck</span><span class="kpi-v">8,191 yrs</span><span class="kpi-s">12,646→4,455 BCE</span></div>
+          <div class="kpi-box accent"><span class="kpi-k">Ancient DNA</span><span class="kpi-v" id="p-kpi-anc">1,700</span><span class="kpi-s">+1,130 pending coords</span></div>
+        </div>
+      </header>
+
+      <main class="poster-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">A. Five Acts of R1b — Passing the Demographic Baton (5000 BCE &rarr; 800 CE)</h2>
+            <span class="panel-tag">100% Stacked Share of Macro Branching</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-ribbon" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              <strong>Act I (4500–3100 BCE):</strong> Steppe <strong>R-Z2103</strong> leads.
+              <strong>Act II (3000–2000 BCE):</strong> Synchronized Bell Beaker boom (362 splits).
+              <strong>Acts III–IV (1900–300 BCE):</strong> North Sea <strong>R-U106</strong> &amp; <strong>R-DF19</strong> overtake Europe.
+              <strong>Act V (200 BCE–500 CE):</strong> Insular <strong>R-L21</strong> clan surge (amplified by high UK/Ireland testing density).
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">B. Ancient DNA Migration Atlas &amp; Empirical Centroid Vectors</h2>
+            <span class="panel-tag">1,700 Geocoded R1b Skeletons</span>
+          </div>
+          <div class="panel-body">
+            <div class="legend-inline" id="p-map-legend"></div>
+            <div id="p-map" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              Burials colored strictly by SNP clade; dashed vectors trace median coordinates from Yamnaya Steppe (<code>R-Z2103</code>) &rarr; Bell Beaker Central Europe &rarr; regional homelands.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">C. Testing-Bias-Adjusted Country Prevalence Matrix (15 Sovereign Countries)</h2>
+            <span class="panel-tag">% of Each Country's FTDNA Testers</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-heatmap" style="flex:1;overflow:hidden;"></div>
+            <p class="panel-note">
+              Dividing by sovereign FTDNA denominators strips out 44&times; per-capita testing gaps: <strong>Ireland</strong> leads R-L21 (56.9%), <strong>Netherlands</strong> leads R-U106 (27.3%) &amp; R-S1194 (1.6%), <strong>Spain</strong> leads R-DF27 (26.5%), <strong>Switzerland</strong> leads R-U152 (16.6%), <strong>Armenia</strong> leads R-Z2103 (19.8%), <strong>Norway</strong> leads R-L238 (3.6%).
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">D. Testing Bias vs. Reality: FTDNA Kits vs. Est. Living Old-World Men</h2>
+            <span class="panel-tag">Population-Weighted Demography</span>
+          </div>
+          <div class="panel-body">
+            <div id="p-bias" style="flex:1;min-height:0;"></div>
+            <p class="panel-note">
+              Grey = share of FTDNA kits; Color = share of population-weighted Old-World living male carriers. Once under-tested Germany, France, Spain &amp; Italy are weighted by male population, <strong>R-U106 (~26.9M)</strong> overtakes <strong>R-L21 (~18.1M)</strong>, and <strong>R-DF27</strong> &amp; <strong>R-U152</strong> climb sharply.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="poster-footer">
+        <div>
+          <strong>Interactive Explorer:</strong> https://davrock.github.io/r1b-macro-atlas/ &nbsp;&bull;&nbsp;
+          <strong>Tier 1 World Y-DNA:</strong> https://davrock.github.io/ydna-world-atlas/ &nbsp;&bull;&nbsp;
+          <strong>Tier 3 Deep R-S1194:</strong> https://davrock.github.io/r-s1194-atlas/
+        </div>
+        <div>Source: Public aggregate FTDNA Discover JSONs (<span id="p-ftr-date">—</span>) &middot; Zero member PII</div>
+      </footer>
+    </div>
+    <script type="module" src="./src/poster.ts"></script>
+  </body>
+</html>

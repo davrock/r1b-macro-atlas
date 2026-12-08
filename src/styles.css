@@ -1549,3 +1549,136 @@ code {
     transition: none;
   }
 }
+
+/* 3-Tier Zoomable Atlas Suite Bar */
+.tier-bar {
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  border-bottom: 1px solid #1e293b;
+}
+
+.tier-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.42rem 1.25rem;
+  max-width: 1340px;
+  margin-inline: auto;
+}
+
+.tier-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tier-link {
+  color: #93c5fd;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.tier-link:hover {
+  background: rgba(147, 197, 253, 0.14);
+  color: #ffffff;
+}
+
+.tier-current {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+}
+
+.tier-sep {
+  color: #64748b;
+}
+
+/* Archaeological Culture Horizon Filter Bars */
+.culture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.48rem;
+}
+
+.culture-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.62rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.culture-chip:hover {
+  border-color: var(--accent);
+}
+
+.culture-chip.active {
+  border-color: var(--ink);
+  background: #eff6ff;
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+.culture-chip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.culture-chip-sub {
+  font-size: 0.71rem;
+  color: var(--ink-faint);
+}
+
+/* FTDNA Project Directory Cards */
+.proj-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0.55rem;
+}
+
+.proj-dir-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.58rem 0.72rem;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.proj-dir-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.proj-dir-card strong {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.proj-dir-card span {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
