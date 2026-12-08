@@ -283,6 +283,7 @@ export function initAncientMapModule(
 
   return {
     filterByBucket(bucketKey: string | null, sampleCode?: string) {
+      stopPlay();
       selectedBucket = bucketKey && bucketCounts.has(bucketKey) ? bucketKey : null;
       sliderEl.value = sliderEl.max;
       renderLegend();
@@ -292,6 +293,15 @@ export function initAncientMapModule(
         const match = data.ancient.geocoded.find((a) => a.code === sampleCode);
         if (match) showDetail(match);
       }
+    },
+    jumpToEra(cutoffYear: number, bucketKey: string | null = null) {
+      stopPlay();
+      selectedBucket = bucketKey && bucketCounts.has(bucketKey) ? bucketKey : null;
+      const clamped = Math.max(Number(sliderEl.min), Math.min(Number(sliderEl.max), cutoffYear));
+      sliderEl.value = String(clamped);
+      renderLegend();
+      updateMap();
+      renderGeoTable();
     },
   };
 }

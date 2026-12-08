@@ -165,6 +165,14 @@ def main():
                 out_p.write_bytes(base64.b64decode(shot["data"]))
                 print(f"  Captured {out_p} (PASS)")
 
+                if tab_id == "tab-ltt":
+                    app.eval("document.querySelector('[data-act-idx=\"2\"]').click();")
+                    time.sleep(0.2)
+                    shot2 = app.send("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": False})
+                    out_p2 = VERIFY_DIR / "01b_ltt_act3_spotlight.png"
+                    out_p2.write_bytes(base64.b64decode(shot2["data"]))
+                    print(f"  Captured {out_p2} (PASS)")
+
             # Also check mobile 390x844 horizontal overflow on Tab 1 & Tab 4
             app.send(
                 "Emulation.setDeviceMetricsOverride",

@@ -199,17 +199,18 @@
         <div class="panel-inner">
           <div class="section-head">
             <div>
-              <h2>When Did R1b's Great Dynasties Radiate? (Comparative LTT)</h2>
+              <h2>The Story of R1b Across 5,500 Years — Who Thrived When?</h2>
               <p class="lead">
-                Overlay <strong id="ltt-n-clades">—</strong> dated Macro R1b branches from 5000 BCE onward to compare
-                Steppe Copper Age <code>R-Z2103</code> against the Bell Beaker / Early Bronze Age explosion of
-                <code>R-L21</code>, <code>R-U106</code>, <code>R-DF27</code>, and <code>R-U152</code>.
+                Step through the five historical acts below — or scrub the <strong id="ltt-n-clades">—</strong>-branch
+                timeline — to watch R1b's demographic baton pass from Steppe <code>R-Z2103</code> to the Bell Beaker
+                explosion, North Sea <code>R-U106</code>, and Late Antiquity <code>R-L21</code>.
               </p>
             </div>
             <div class="controls-inline">
               <div class="seg-control" role="group" aria-label="Chart measurement mode">
-                <button type="button" id="ltt-metric-splits" class="seg-btn active">New Macro Branches / Century</button>
-                <button type="button" id="ltt-metric-rate" class="seg-btn">Branching Rate &lambda;(t)</button>
+                <button type="button" id="ltt-metric-share" class="seg-btn active" title="100% stacked share of new macro branches formed in each century — clearly shows which clades held the momentum">Share of Era Growth (%)</button>
+                <button type="button" id="ltt-metric-splits" class="seg-btn" title="Number of new surviving macro SNP branches formed each century">New Branches / Century</button>
+                <button type="button" id="ltt-metric-rate" class="seg-btn" title="Splits divided by active branches — strips out compounding to show true growth velocity (λ)">Growth Velocity (&lambda;)</button>
               </div>
               <div class="seg-control" role="group" aria-label="Curve smoothing level">
                 <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
@@ -231,9 +232,21 @@
             </div>
           </div>
 
-          <div class="how-to-read">
-            <strong>How to read this:</strong> Toggle any combination of major R1b clades below to compare when their major surviving branches formed.
-            Use <strong>Focus 5000 BCE &rarr; 800 CE</strong> to avoid mistaking the macro size cutoff (&ge;3,000 testers) for a medieval drop-off.
+          <div class="story-shell" aria-label="Five-Act Story of R1b">
+            <div class="story-shell-head">
+              <div>
+                <h3>Five Acts of R1b: Passing the Demographic Baton</h3>
+                <span class="muted" style="font-size:0.8rem;">Click any act to spotlight that era on the timeline below, or play the guided walkthrough</span>
+              </div>
+              <div class="story-nav-controls">
+                <button type="button" class="btn-secondary" id="story-prev-btn" style="padding:0.35rem 0.65rem;font-size:0.78rem;">&larr; Prev</button>
+                <button type="button" class="btn-primary" id="story-play-btn" style="padding:0.35rem 0.75rem;font-size:0.78rem;">&#9654; Play 5-Act Story</button>
+                <button type="button" class="btn-secondary" id="story-next-btn" style="padding:0.35rem 0.65rem;font-size:0.78rem;">Next &rarr;</button>
+                <button type="button" class="btn-ghost" id="story-clear-btn" style="padding:0.35rem 0.6rem;font-size:0.78rem;" hidden>Show Full Timeline</button>
+              </div>
+            </div>
+            <div class="act-strip" id="story-act-strip"></div>
+            <div class="act-spotlight" id="story-spotlight"></div>
           </div>
 
           <div class="clade-pills" id="ltt-pills" aria-label="Toggle major R1b clades"></div>

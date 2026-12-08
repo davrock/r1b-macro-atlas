@@ -388,7 +388,10 @@ async function boot() {
     if (glossaryPanel) glossaryPanel.hidden = true;
   });
 
-  const ltt = initLttModule(data, showTip, hideTip);
+  let jumpAncientEraRef: (cutoffYear: number, bucketKey: string | null) => void = () => {};
+  const ltt = initLttModule(data, showTip, hideTip, (cutoffYear, bucketKey) => {
+    jumpAncientEraRef(cutoffYear, bucketKey);
+  });
   const phylo = initPhyloExplorerModule(data, showTip, hideTip);
   const ancient = initAncientMapModule(data, showTip, hideTip);
   const geo = initGeoExplorerModule(data, showTip, hideTip);
@@ -399,6 +402,12 @@ async function boot() {
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
   });
+
+  jumpAncientEraRef = (cutoffYear: number, bucketKey: string | null) => {
+    tabs.activate(2);
+    ancient.jumpToEra(cutoffYear, bucketKey);
+    document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const jumpPhyloClade = (cladeKey: string) => {
     tabs.activate(1);
