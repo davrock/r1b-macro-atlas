@@ -11,7 +11,7 @@ export function fmtYear(y: number | null): string {
 type SmoothMode = 'ci' | 'light' | 'raw';
 type MetricMode = 'share' | 'splits' | 'rate';
 
-const STACK_KEYS = ['R-Z2103', 'R-DF27', 'R-U152', 'R-S1194', 'R-DF19', 'R-L238', 'R-U106', 'R-L21'];
+const STACK_KEYS = ['R-V88', 'R-Z2103', 'R-DF27', 'R-U152', 'R-S1194', 'R-DF19', 'R-L238', 'R-U106', 'R-L21'];
 
 interface StoryAct {
   id: string;
@@ -155,8 +155,9 @@ export function initLttModule(
   let activeActIdx: number | null = null;
   let storyTimer: number | null = null;
 
-  const activeKeys = new Set<string>(['ALL', 'R-L21', 'R-U106', 'R-DF27', 'R-U152', 'R-Z2103']);
   const seriesList = Object.values(data.ltt.series).filter((s) => s.clade_count > 0);
+  const availableStackKeys = STACK_KEYS.filter((k) => data.ltt.series[k] && data.ltt.series[k].clade_count > 0);
+  const activeKeys = new Set<string>(['ALL', ...availableStackKeys]);
   const allS = data.ltt.series['ALL'];
 
   // Precompute per-Act live branch statistics directly from Discover JSON
@@ -336,24 +337,47 @@ export function initLttModule(
     }, 3200);
   });
 
+  const pillButtons = new Map<string, HTMLButtonElement>();
+  function syncPillStates() {
+    const allStackSelected = availableStackKeys.every((k) => activeKeys.has(k));
+    for (const [key, btn] of pillButtons.entries()) {
+      const isActive = key === 'ALL' && metricMode === 'share' ? allStackSelected : activeKeys.has(key);
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    }
+  }
+
   pillsEl.innerHTML = '';
   for (const s of seriesList) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `pill-btn ${activeKeys.has(s.key) ? 'active' : ''}`;
+    btn.className = 'pill-btn';
     btn.innerHTML = `<span class="swatch" style="background:${s.color}"></span>${s.short_label} (${s.clade_count})`;
     btn.addEventListener('click', () => {
-      if (activeKeys.has(s.key) && activeKeys.size > 1) {
-        activeKeys.delete(s.key);
-        btn.classList.remove('active');
+      if (s.key === 'ALL' && metricMode === 'share') {
+        for (const k of availableStackKeys) activeKeys.add(k);
+        activeKeys.add('ALL');
+      } else if (metricMode === 'share') {
+        const currentStackCount = availableStackKeys.filter((k) => activeKeys.has(k)).length;
+        if (activeKeys.has(s.key)) {
+          if (currentStackCount > 1) activeKeys.delete(s.key);
+        } else {
+          activeKeys.add(s.key);
+        }
       } else {
-        activeKeys.add(s.key);
-        btn.classList.add('active');
+        if (activeKeys.has(s.key) && activeKeys.size > 1) {
+          activeKeys.delete(s.key);
+        } else {
+          activeKeys.add(s.key);
+        }
       }
+      syncPillStates();
       render();
     });
+    pillButtons.set(s.key, btn);
     pillsEl.appendChild(btn);
   }
+  syncPillStates();
 
   // Dynamic data-driven analytical takeaways computed directly from live Discover numbers
   const insightsEl = document.getElementById('ltt-insights')!;
@@ -391,7 +415,10 @@ export function initLttModule(
               : `${mPrefix}Exact un-smoothed century counts`;
       }
     }
-    pillsEl.style.opacity = metricMode === 'share' ? '0.55' : '1';
+    const rawChip = showRawEl.closest('.toggle-chip') as HTMLElement | null;
+    if (rawChip) rawChip.hidden = metricMode !== 'splits';
+    pillsEl.style.opacity = '1';
+    syncPillStates();
   }
 
   function setSmoothMode(mode: SmoothMode) {
@@ -498,7 +525,7 @@ export function initLttModule(
         a.year_mean !== null &&
         a.year_mean >= bins[0] &&
         a.year_mean <= bins[bins.length - 1] &&
-        (!filterByPills || activeKeys.has('ALL') || activeKeys.has(a.major_clade)),
+        (!filterByPills || activeKeys.has(a.major_clade)),
     );
     svg
       .append('g')
@@ -545,11 +572,12 @@ export function initLttModule(
       .style('width', '100%')
       .style('height', 'auto');
 
-    const keys = STACK_KEYS.filter((k) => data.ltt.series[k]);
+    const keys = availableStackKeys.filter((k) => activeKeys.has(k));
+    const effectiveKeys = keys.length > 0 ? keys : availableStackKeys;
     const rows: Record<string, number>[] = bins.map((b, i) => {
       const row: Record<string, number> = { year: b };
       let sum = 0;
-      for (const k of keys) {
+      for (const k of effectiveKeys) {
         const s = data.ltt.series[k];
         const v =
           smoothMode === 'light'
@@ -560,14 +588,14 @@ export function initLttModule(
         row[k] = Math.max(0, v);
         sum += row[k];
       }
-      // Normalize to 0..100%
-      for (const k of keys) {
+      // Normalize to 0..100% across active clades
+      for (const k of effectiveKeys) {
         row[k] = sum > 0.05 ? (row[k] / sum) * 100 : 0;
       }
       return row;
     });
 
-    const stacked = d3.stack<Record<string, number>>().keys(keys)(rows);
+    const stacked = d3.stack<Record<string, number>>().keys(effectiveKeys)(rows);
     const x = d3.scaleLinear().domain([bins[0], bins[n - 1]]).range([m.left, W - m.right]);
     const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
 
@@ -643,8 +671,9 @@ export function initLttModule(
     // Spotlight overlay for active Act
     drawActSpotlightOverlay(svg, x, m, W, H, bins);
 
-    // Ancient DNA rail
-    if (showAnc) drawAncientRail(svg, x, m, bins, false);
+    // Ancient DNA rail (filtered by active clade pills)
+    const allStackOn = availableStackKeys.every((k) => activeKeys.has(k));
+    if (showAnc) drawAncientRail(svg, x, m, bins, !allStackOn);
 
     // Interactive vertical crosshair scrubber
     const crosshair = svg
@@ -673,7 +702,7 @@ export function initLttModule(
         crosshair.attr('x1', x(snapYr)).attr('x2', x(snapYr)).style('opacity', 1);
 
         const row = rows[idx];
-        const sorted = keys
+        const sorted = effectiveKeys
           .map((k) => ({
             k,
             lbl: data.ltt.series[k].short_label,
@@ -883,7 +912,7 @@ export function initLttModule(
     }
 
     drawActSpotlightOverlay(svg, x, m, W, H, bins);
-    if (showAnc) drawAncientRail(svg, x, m, bins, true);
+    if (showAnc) drawAncientRail(svg, x, m, bins, !activeKeys.has('ALL'));
 
     svg
       .append('g')
