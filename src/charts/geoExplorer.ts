@@ -427,9 +427,9 @@ export function initGeoExplorerModule(
       }))
       .sort((a, b) => b.menPct - a.menPct);
 
-    const W = Math.max(container.clientWidth || 620, 360);
+    const W = Math.max(container.clientWidth || 720, 420);
     const rowH = 38;
-    const m = { top: 24, right: 130, bottom: 32, left: 78 };
+    const m = { top: 28, right: 175, bottom: 32, left: 72 };
     const H = rows.length * rowH + m.top + m.bottom;
 
     const svg = d3
@@ -441,14 +441,17 @@ export function initGeoExplorerModule(
 
     const maxP = d3.max(rows, (d) => Math.max(d.kitPct, d.menPct)) || 40;
     const x = d3.scaleLinear().domain([0, maxP * 1.12]).nice().range([m.left, W - m.right]);
-    const y = d3.scaleBand<string>().domain(rows.map((d) => d.clade)).range([m.top, H - m.bottom]).padding(0.24);
+    const y = d3.scaleBand<string>().domain(rows.map((d) => d.clade)).range([m.top, H - m.bottom]).padding(0.2);
 
-    // Legend top-left
+    // Legend top-left with multi-color swatch for bottom bars
     const lg = svg.append('g').attr('transform', `translate(${m.left}, 12)`);
-    lg.append('rect').attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#94a3b8');
-    lg.append('text').attr('x', 15).attr('y', 0).attr('font-size', 10).attr('fill', '#475569').text('Share of FTDNA Kits (%)');
-    lg.append('rect').attr('x', 155).attr('width', 11).attr('height', 8).attr('y', -7).attr('rx', 2).attr('fill', '#1d4ed8');
-    lg.append('text').attr('x', 170).attr('y', 0).attr('font-size', 10).attr('font-weight', 700).attr('fill', '#0f172a').text('Share of Est. Old-World Living Men (%)');
+    lg.append('rect').attr('width', 12).attr('height', 9).attr('y', -8).attr('rx', 2).attr('fill', '#94a3b8');
+    lg.append('text').attr('x', 16).attr('y', 0).attr('font-size', 10.5).attr('fill', '#475569').text('Top bar: Share of FTDNA Kits (%)');
+    const multiX = 205;
+    ['#2563eb', '#dc2626', '#16a34a', '#d97706'].forEach((col, i) => {
+      lg.append('rect').attr('x', multiX + i * 3.5).attr('width', 3.5).attr('height', 9).attr('y', -8).attr('rx', i === 0 || i === 3 ? 1 : 0).attr('fill', col);
+    });
+    lg.append('text').attr('x', multiX + 19).attr('y', 0).attr('font-size', 10.5).attr('font-weight', 700).attr('fill', '#0f172a').text('Bottom bar: Share of Est. Old-World Living Men (%)');
 
     svg
       .append('g')
@@ -462,19 +465,13 @@ export function initGeoExplorerModule(
       .attr('y1', m.top)
       .attr('y2', H - m.bottom);
 
-    const bh = Math.max(7, y.bandwidth() / 2 - 1);
+    const bh = Math.max(9, Math.floor((y.bandwidth() - 3) / 2));
     for (const d of rows) {
       const y0 = y(d.clade)!;
-      // Grey bar: FTDNA kit share
-      svg
-        .append('rect')
-        .attr('x', m.left)
-        .attr('y', y0)
-        .attr('width', Math.max(2, x(d.kitPct) - m.left))
-        .attr('height', bh)
-        .attr('fill', '#94a3b8')
-        .attr('rx', 2)
+      const rowG = svg
+        .append('g')
         .style('cursor', 'pointer')
+        .on('click', () => selectClade(d.clade))
         .on('mousemove', (ev) => {
           showTip(
             ev,
@@ -483,35 +480,40 @@ export function initGeoExplorerModule(
         })
         .on('mouseleave', hideTip);
 
-      // Colored bar: Population-weighted living men share
-      svg
+      rowG
         .append('rect')
         .attr('x', m.left)
-        .attr('y', y0 + bh + 2)
-        .attr('width', Math.max(2, x(d.menPct) - m.left))
-        .attr('height', bh)
-        .attr('fill', d.color)
-        .attr('rx', 2)
-        .style('cursor', 'pointer')
-        .on('click', () => selectClade(d.clade))
-        .on('mousemove', (ev) => {
-          showTip(
-            ev,
-            `<strong><code>${d.clade}</code></strong><br/>Est. Old-World Living Men: <b>${fmtMen(d.estMen)}</b> (<b>${d.menPct.toFixed(1)}%</b>)<br/>FTDNA Kits: <b>${d.kits.toLocaleString()}</b> (<b>${d.kitPct.toFixed(1)}%</b>)<br/>Testing-bias shift: <b>${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(1)} pts</b>`,
-          );
-        })
-        .on('mouseleave', hideTip);
+        .attr('y', y0 - 2)
+        .attr('width', W - m.left - 8)
+        .attr('height', y.bandwidth() + 4)
+        .attr('fill', 'transparent');
 
-      const maxX = Math.max(x(d.kitPct), x(d.menPct));
-      const sign = d.delta >= 0 ? '+' : '';
-      svg
+      // Top grey bar: FTDNA kit share
+      const kitW = Math.max(2, x(d.kitPct) - m.left);
+      rowG.append('rect').attr('x', m.left).attr('y', y0).attr('width', kitW).attr('height', bh).attr('fill', '#94a3b8').attr('rx', 2);
+      rowG
         .append('text')
-        .attr('x', maxX + 6)
-        .attr('y', y0 + y.bandwidth() / 2 + 4)
+        .attr('x', m.left + kitW + 5)
+        .attr('y', y0 + bh - 1.5)
+        .attr('font-size', 9.5)
+        .attr('font-weight', 600)
+        .attr('fill', '#64748b')
+        .text(`${d.kitPct.toFixed(1)}% kits`);
+
+      // Bottom colored bar: Population-weighted living men share
+      const menW = Math.max(2, x(d.menPct) - m.left);
+      const yBot = y0 + bh + 3;
+      rowG.append('rect').attr('x', m.left).attr('y', yBot).attr('width', menW).attr('height', bh).attr('fill', d.color).attr('rx', 2);
+
+      const sign = d.delta >= 0 ? '+' : '';
+      rowG
+        .append('text')
+        .attr('x', m.left + menW + 5)
+        .attr('y', yBot + bh - 1.5)
         .attr('font-size', 10)
         .attr('font-weight', 700)
         .attr('fill', d.delta >= 1 ? '#15803d' : d.delta <= -1 ? '#b91c1c' : '#475569')
-        .text(`${fmtMen(d.estMen)} (${sign}${d.delta.toFixed(1)} pts)`);
+        .text(`${d.menPct.toFixed(1)}% · ${fmtMen(d.estMen)} (${sign}${d.delta.toFixed(1)} pts)`);
     }
 
     svg
