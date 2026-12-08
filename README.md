@@ -19,7 +19,9 @@ python3 scripts/verify_atlas_data.py
 python3 scripts/render_and_verify.py
 ```
 
-## Privacy & EU GDPR Compliance
+## Privacy, Attribution & Non-Affiliation
 
-- **Zero member PII:** `public/data/r1b-macro-atlas.json` contains **only** aggregate FTDNA Discover clade statistics and published ancient DNA records — zero kit IDs, zero living-person surnames, zero private emails.
-- Verified automatically by `scripts/verify_atlas_data.py`.
+- **Zero member PII (EU GDPR-clean):** `public/data/r1b-macro-atlas.json` contains **only** aggregate clade statistics and published ancient DNA records — zero kit IDs, zero living-person surnames, zero private emails. Verified automatically by `scripts/verify_atlas_data.py`.
+- **Non-Affiliation & Attribution:** This is an independent, non-commercial educational/community visualization and is not affiliated with, sponsored by, or endorsed by FamilyTreeDNA / Gene by Gene, Ltd. All haplotree branch names, TMRCA/formation age estimates, and aggregate country totals are credited to FamilyTreeDNA Discover; ancient DNA metadata originates from peer-reviewed academic publications.
+- **Immediate Takedown Policy:** If FamilyTreeDNA / Gene by Gene, Ltd. requests removal or modification of any Discover-derived snapshot data, it will be honored immediately.
+
