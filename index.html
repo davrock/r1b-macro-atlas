@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>R1b Macro Phylogeny, Comparative Waves &amp; Ancient DNA Atlas (R-M343)</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M9 24V8h7.5a5 5 0 0 1 0 10H13v6H9zm4-9h3.2a2 2 0 1 0 0-4H13v4zm6 3l5 6h-4.4l-4.6-6h4z' fill='%2393c5fd'/%3E%3C/svg%3E" />
+    <meta
+      name="description"
+      content="Comparative Macro R1b (R-M343) Atlas: side-by-side Lineage-Through-Time waves across L21, U106, DF27, U152, Z2103, DF19, S1194, L238 and V88, zoomable phylogeny wheel, Eurasia & Africa ancient DNA timeline, and testing-bias-adjusted country prevalence heatmap."
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow">Y-DNA Haplogroup R1b (R-M343) &bull; Live FTDNA Discover Macro Comparative Companion</p>
+          <h1>Macro R1b Phylogeny, Diversification &amp; Ancient DNA Atlas</h1>
+          <p class="subtitle">
+            An open, aggregate, GDPR-clean comparative guide across all <strong id="hdr-global-testers">302,358</strong>
+            SNP-tested R1b men on FTDNA Discover (<span id="hdr-tree-ver">v2026.11.29</span>) — comparing
+            <strong>R-L21</strong>, <strong>R-U106</strong>, <strong>R-DF27</strong>, <strong>R-U152</strong>,
+            <strong>R-Z2103</strong>, <strong>R-DF19</strong>, <strong>R-S1194</strong>, <strong>R-L238</strong>, and <strong>R-V88</strong>
+            side-by-side.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
+          <a class="btn-secondary" href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">Deep R-S1194 Atlas &nearr;</a>
+          <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
+        </div>
+      </div>
+
+      <div class="container" id="glossary-panel" hidden>
+        <div class="glossary-card">
+          <div class="card-head-row" style="margin-bottom:0.5rem;">
+            <h2 style="margin:0;font-size:1rem;">Plain-English Glossary &amp; Macro Sampling Methodology</h2>
+            <button type="button" class="btn-ghost" id="glossary-close-btn" style="padding:0.2rem 0.6rem;font-size:0.8rem;">Close &times;</button>
+          </div>
+          <div class="glossary-grid">
+            <div><strong>Why a "Macro" R1b Atlas?</strong> All of R1b spans ~45,000+ terminal branches. Rather than duplicating FTDNA Discover's branch browser, this atlas expands every backbone clade down to <code>&ge;3,000</code> testers (and <code>&ge;500</code> on basal/eastern clades like <code>R-V88</code>, <code>R-M73</code>, <code>R-Z2103</code>) so every major Bronze/Iron Age dynasty can be compared cleanly on one screen.</div>
+            <div><strong>Formed vs. TMRCA:</strong> <em>Formed</em> is when a branch split from its parent line. <em>TMRCA</em> is when all surviving tested men last shared one common ancestor. The gap between them is a <em>Bottleneck</em> (e.g., <code>R-M269</code> survived 8,191 years as a single unbroken male line before exploding at ~4455 BCE).</div>
+            <div><strong>Starburst (Polytomy):</strong> One ancestral founder whose sons established 4+ surviving major branches in the same era (like <code>R-U152</code> splitting 15 ways or <code>R-DF13</code> splitting 12 ways).</div>
+            <div><strong>Adjusted Country Share (Prevalence):</strong> Divides a clade's testers in a country by <em>total FTDNA testers in that country</em> — removing massive per-capita testing distortion (Ireland tests ~44&times; more per capita than France) to reveal true homelands.</div>
+            <div><strong>Est. Living Men (Pop-Weighted):</strong> Multiplies each country's Adjusted Share by its male population (~50% of national population) to estimate total living carriers today.</div>
+            <div><strong>100% GDPR-Clean &amp; Aggregate:</strong> Built exclusively from public FTDNA Discover aggregate clade JSONs and published ancient genomes. Contains zero living-person surnames, zero kit IDs, and zero private member data.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container kpi-strip" id="kpi-strip" aria-label="Key dataset metrics">
+        <div
+          class="kpi-card has-tip"
+          tabindex="0"
+          data-tip="Total SNP-tested R1b (R-M343) men on FTDNA's Public Y-DNA Haplotree. Roughly 37% listed an Earliest Known Ancestor country; the remainder left origin blank ('Unknown Origin')."
+        >
+          <span class="kpi-label">Global R1b Testers <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-global">—</span>
+          <span class="kpi-sub" id="kpi-global-sub">Loading Discover summary...</span>
+        </div>
+        <div
+          class="kpi-card has-tip"
+          tabindex="0"
+          data-tip="Complete size-guided Macro R1b backbone: every R-L151 branch ≥3,000 kits and every basal/eastern branch (V88, M73, Z2103, PF7562) ≥500 kits expanded with 100% of direct children."
+        >
+          <span class="kpi-label">Macro Clades Mapped <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-clades">—</span>
+          <span class="kpi-sub" id="kpi-clades-sub">Size-guided complete backbone</span>
+        </div>
+        <div
+          class="kpi-card has-tip"
+          tabindex="0"
+          data-tip="Before R1b exploded across Europe in the Copper and Bronze Ages, R-M269 survived over eight millennia as a single narrow male lineage (Formed ~12,646 BCE → TMRCA ~4,455 BCE)."
+        >
+          <span class="kpi-label">R-M269 Bottleneck <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-bottleneck">—</span>
+          <span class="kpi-sub" id="kpi-bottleneck-sub">Longest major sleeper span</span>
+        </div>
+        <div
+          class="kpi-card has-tip"
+          tabindex="0"
+          data-tip="Unique published ancient R1b skeletons aggregated across all crawled Discover clades — spanning Upper Paleolithic, Yamnaya, Bell Beaker, Bronze/Iron Age, Roman, Viking, and African V88 sites."
+        >
+          <span class="kpi-label">Ancient DNA Burials <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-ancient">—</span>
+          <span class="kpi-sub" id="kpi-ancient-sub">Geocoded Eurasia &amp; Africa</span>
+        </div>
+        <div
+          class="kpi-card kpi-highlight has-tip"
+          tabindex="0"
+          data-tip="On FTDNA's testing base, Insular Celtic R-L21 is the largest single R1b clade (~31%), followed by Germanic/North Sea R-U106 (~24%), Iberian R-DF27 (~13%), and Alpine/Italic R-U152 (~11%)."
+        >
+          <span class="kpi-label">Largest Tested Clade <span class="kpi-q" aria-hidden="true">?</span></span>
+          <span class="kpi-val" id="kpi-top">—</span>
+          <span class="kpi-sub" id="kpi-top-sub">Share of FTDNA R1b testers</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <details class="overview-drawer" id="overview-drawer" open>
+          <summary class="overview-summary">
+            <span>
+              <strong>At a Glance:</strong> How all <strong id="ov-total">302,358</strong> R1b testers divide across the major clades — and what each tab compares
+            </span>
+            <span class="overview-toggle-hint">Click to collapse / expand</span>
+          </summary>
+          <div class="overview-body">
+            <div class="lookup-block">
+              <div class="lookup-row">
+                <label for="atlas-lookup-input" class="lookup-label">Find a Macro R1b Clade:</label>
+                <input
+                  type="search"
+                  id="atlas-lookup-input"
+                  class="text-input lookup-input"
+                  placeholder="Type any major R1b SNP (e.g. R-L21, U106, DF27, U152, Z2103, M222, S1194, V88)..."
+                />
+                <div class="lookup-examples" aria-label="Example clade searches">
+                  <span class="muted" style="font-size:0.75rem;">Try:</span>
+                  <button type="button" class="example-chip" data-try="R-L21">R-L21</button>
+                  <button type="button" class="example-chip" data-try="R-U106">R-U106</button>
+                  <button type="button" class="example-chip" data-try="R-DF27">R-DF27</button>
+                  <button type="button" class="example-chip" data-try="R-U152">R-U152</button>
+                  <button type="button" class="example-chip" data-try="R-Z2103">R-Z2103</button>
+                  <button type="button" class="example-chip" data-try="R-S1194">R-S1194</button>
+                </div>
+              </div>
+              <div id="atlas-lookup-results" class="lookup-results" hidden></div>
+            </div>
+
+            <div class="root-split-block">
+              <div class="root-split-head">
+                <span class="mini-kicker">Proportional Share of All Global R1b Testers (Click any segment to inspect its homeland profile)</span>
+                <span class="muted">Hover any KPI card above for methodology notes</span>
+              </div>
+              <div class="root-split-bar" id="overview-root-bar" aria-label="Proportional split across major R1b lineages"></div>
+            </div>
+
+            <div>
+              <div class="mini-kicker" style="margin-bottom:0.4rem;">The 10 Major Macro R1b Lineages (Click any card to view its country breakdown)</div>
+              <div class="branch-mini-grid" id="overview-branches"></div>
+            </div>
+
+            <div class="guide-grid" aria-label="Quick guide to the five tabs">
+              <button type="button" class="guide-card" data-jump-tab="0">
+                <span class="guide-num">Tab 1 &middot; When</span>
+                <strong>Comparative Waves (LTT)</strong>
+                <span>Overlay L21, U106, DF27, U152 &amp; Z2103 branching timelines</span>
+              </button>
+              <button type="button" class="guide-card" data-jump-tab="1">
+                <span class="guide-num">Tab 2 &middot; Structure</span>
+                <strong>Tree, Starbursts &amp; Bottlenecks</strong>
+                <span>Zoomable R-M343 wheel + R-M269 &amp; Bronze Age polytomies</span>
+              </button>
+              <button type="button" class="guide-card" data-jump-tab="2">
+                <span class="guide-num">Tab 3 &middot; Ancient</span>
+                <strong>Ancient DNA Migration Map</strong>
+                <span>Steppe Yamnaya &rarr; Bell Beaker &rarr; Medieval Eurasia &amp; Africa</span>
+              </button>
+              <button type="button" class="guide-card" data-jump-tab="3">
+                <span class="guide-num">Tab 4 &middot; Homelands</span>
+                <strong>Country Heatmap &amp; Living Men</strong>
+                <span>21-country &times; 10-clade prevalence matrix + Wilson CIs</span>
+              </button>
+              <button type="button" class="guide-card" data-jump-tab="4">
+                <span class="guide-num">Tab 5 &middot; Compare</span>
+                <strong>Head-to-Head &amp; Tools</strong>
+                <span>Compare any two R1b clades + YClade &amp; deep subclade links</span>
+              </button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="container nav-wrap">
+        <div class="tablist" role="tablist" aria-label="Macro R1b Atlas modules">
+          <button type="button" role="tab" id="tab-ltt" aria-selected="true" data-panel="panel-ltt">
+            1. Comparative Waves (LTT)
+          </button>
+          <button type="button" role="tab" id="tab-phylo" aria-selected="false" data-panel="panel-phylo">
+            2. Tree &amp; Starbursts
+          </button>
+          <button type="button" role="tab" id="tab-ancient" aria-selected="false" data-panel="panel-ancient">
+            3. Ancient DNA Migration
+          </button>
+          <button type="button" role="tab" id="tab-geo" aria-selected="false" data-panel="panel-geo">
+            4. Countries &amp; Heatmap
+          </button>
+          <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">
+            5. Clade Comparator &amp; Tools
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- TAB 1: COMPARATIVE LTT -->
+      <section role="tabpanel" id="panel-ltt" aria-labelledby="tab-ltt" tabindex="0">
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>When Did R1b's Great Dynasties Radiate? (Comparative LTT)</h2>
+              <p class="lead">
+                Overlay <strong id="ltt-n-clades">—</strong> dated Macro R1b branches from 5000 BCE onward to compare
+                Steppe Copper Age <code>R-Z2103</code> against the Bell Beaker / Early Bronze Age explosion of
+                <code>R-L21</code>, <code>R-U106</code>, <code>R-DF27</code>, and <code>R-U152</code>.
+              </p>
+            </div>
+            <div class="controls-inline">
+              <div class="seg-control" role="group" aria-label="Chart measurement mode">
+                <button type="button" id="ltt-metric-splits" class="seg-btn active">New Macro Branches / Century</button>
+                <button type="button" id="ltt-metric-rate" class="seg-btn">Branching Rate &lambda;(t)</button>
+              </div>
+              <div class="seg-control" role="group" aria-label="Curve smoothing level">
+                <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
+                <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses (100-yr)</button>
+                <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="ltt-show-raw" checked />
+                <span>Grey century bars</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="ltt-show-ancient" checked />
+                <span>Ancient DNA rail</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="ltt-cap-800" checked />
+                <span>Focus 5000 BCE &rarr; 800 CE</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="how-to-read">
+            <strong>How to read this:</strong> Toggle any combination of major R1b clades below to compare when their major surviving branches formed.
+            Use <strong>Focus 5000 BCE &rarr; 800 CE</strong> to avoid mistaking the macro size cutoff (&ge;3,000 testers) for a medieval drop-off.
+          </div>
+
+          <div class="clade-pills" id="ltt-pills" aria-label="Toggle major R1b clades"></div>
+
+          <div class="card chart-card">
+            <div class="chart-title-row">
+              <h3 id="ltt-chart-title">New Macro R1b Branches Formed per Century</h3>
+              <span class="badge-neutral" id="ltt-mode-badge">Smoothed by FTDNA's full 68% CI</span>
+            </div>
+            <div id="ltt-chart" class="chart-stage"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Cumulative Surviving Macro Branches</h3>
+              <div id="ltt-cum-chart" class="chart-stage-sm"></div>
+            </div>
+            <div class="card">
+              <h3>Key Macro Diversification Takeaways</h3>
+              <ul class="insight-list" id="ltt-insights"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PHYLOGENY SUNBURST & STARBURSTS -->
+      <section role="tabpanel" id="panel-phylo" aria-labelledby="tab-phylo" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>Zoomable R1b Tree, Founder Starbursts &amp; Sleeper Bottlenecks</h2>
+              <p class="lead">
+                Click any wedge to drill down into the Macro R1b hierarchy (sized proportionally by global FTDNA testers),
+                or switch color modes to spotlight Paleolithic bottlenecks like <code>R-M269</code> (8,191 yrs).
+              </p>
+            </div>
+            <div class="seg-control" role="group" aria-label="Sunburst color mode">
+              <button type="button" id="phylo-color-branch" class="seg-btn active">By Major Clade</button>
+              <button type="button" id="phylo-color-era" class="seg-btn">By TMRCA Era</button>
+              <button type="button" id="phylo-color-bottleneck" class="seg-btn">By Bottleneck Length</button>
+            </div>
+          </div>
+
+          <div class="quick-zoom-bar" id="phylo-quick-zoom"></div>
+
+          <div class="phylo-layout">
+            <div class="card">
+              <div id="phylo-breadcrumb" class="phylo-breadcrumb"></div>
+              <div id="phylo-legend" class="map-legend"></div>
+              <div id="phylo-sunburst"></div>
+            </div>
+            <div class="side-stack">
+              <div class="card" id="phylo-detail"></div>
+              <div class="card">
+                <h3>Bottleneck Span vs. Clade Size (Log Scale)</h3>
+                <p class="small-note">Upper-right outliers survived millennia as a single narrow male line before exploding into tens of thousands of descendants.</p>
+                <div id="phylo-scatter"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card deferred-table-card">
+              <h3>Top Macro R1b Founder Starbursts (Polytomies)</h3>
+              <p class="small-note">Expanded backbone ancestors splitting simultaneously into 4+ surviving child branches. Click any row to zoom.</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Top R1b founder starbursts">
+                <table class="data-table" id="phylo-starburst-table">
+                  <thead>
+                    <tr>
+                      <th>Clade</th>
+                      <th>Direct Children</th>
+                      <th>TMRCA</th>
+                      <th>Global Testers</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card deferred-table-card">
+              <h3>Longest Sleeper Bottlenecks (&ge;1,000 yrs, &ge;50 kits)</h3>
+              <p class="small-note">Lineages surviving unbroken across millennia before branching. Click any row to inspect.</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Longest R1b sleeper bottlenecks">
+                <table class="data-table" id="phylo-bottleneck-table">
+                  <thead>
+                    <tr>
+                      <th>Clade</th>
+                      <th>Bottleneck</th>
+                      <th>Formed &rarr; TMRCA</th>
+                      <th>Global Testers</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANCIENT DNA MIGRATION ATLAS -->
+      <section role="tabpanel" id="panel-ancient" aria-labelledby="tab-ancient" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>Ancient DNA Migration Atlas (Steppe &rarr; Bell Beaker &rarr; Europe &amp; Africa)</h2>
+              <p class="lead">
+                <strong id="anc-geo-count">—</strong> geocoded ancient R1b skeletons colored strictly by major SNP clade
+                (plus <strong id="anc-pend-count">—</strong> additional placements awaiting published coordinates).
+                Scrub the timeline to watch <code>R-Z2103</code> emerge on the Pontic Steppe, <code>R-L51 / P312 / U106</code> sweep Western Europe, and <code>R-V88</code> anchor North Africa &amp; Sardinia.
+              </p>
+            </div>
+            <div class="controls-inline">
+              <div class="seg-control" role="group" aria-label="Map region zoom">
+                <button type="button" class="seg-btn active" data-map-view="eurasia">Europe &amp; Steppe</button>
+                <button type="button" class="seg-btn" data-map-view="west-europe">Western Europe</button>
+                <button type="button" class="seg-btn" data-map-view="old-world">Full Old World</button>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="anc-show-uncertain" checked />
+                <span>Show basal/uncertain calls</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card slider-card">
+            <div class="slider-row">
+              <button type="button" id="anc-play-btn" class="btn-primary">&#9654; Play Migration Timeline</button>
+              <div class="slider-wrap">
+                <input type="range" id="anc-slider" min="-14000" max="1600" step="100" value="1600" aria-label="Ancient DNA timeline cutoff year" />
+                <div class="slider-ticks">
+                  <span>14000 BCE</span>
+                  <span>6000 BCE</span>
+                  <span>3000 BCE (Yamnaya)</span>
+                  <span>2200 BCE (Beaker)</span>
+                  <span>1 CE</span>
+                  <span>1600 CE</span>
+                </div>
+              </div>
+              <div class="slider-readout">
+                <span class="readout-label">Showing burials up to</span>
+                <strong id="anc-year-label">1600 CE</strong>
+                <span class="readout-sub" id="anc-count-label">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="card">
+              <div class="map-legend" id="anc-legend"></div>
+              <div id="anc-map" class="map-stage"></div>
+            </div>
+            <div class="side-stack">
+              <div class="card" id="anc-detail"></div>
+              <div class="card">
+                <h3>Map Reading Tips</h3>
+                <ul class="insight-list" style="font-size:0.82rem;">
+                  <li><strong>Click any clade pill</strong> above the map to isolate a single lineage (e.g. <code>R-Z2103</code> vs <code>R-U106</code> vs <code>R-DF27</code>).</li>
+                  <li><strong>Switch to Full Old World</strong> to view Saharan/Levantine <code>R-V88</code> and Central Asian <code>R-M73</code> burials alongside Europe.</li>
+                  <li><strong>Dashed outline dots</strong> indicate low-coverage or basal Discover placements where deeper downstream SNPs were not covered.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card deferred-table-card">
+              <div class="card-head-row">
+                <h3>Geocoded Ancient R1b Catalog</h3>
+                <input type="search" id="anc-search-input" class="text-input" style="max-width:260px;" placeholder="Filter by site, country, culture, SNP..." />
+              </div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Geocoded ancient R1b samples">
+                <table class="data-table" id="anc-geo-table">
+                  <thead>
+                    <tr>
+                      <th>Sample</th>
+                      <th>Date</th>
+                      <th>Terminal SNP</th>
+                      <th>Site / Country</th>
+                      <th>Culture</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card deferred-table-card">
+              <h3>Recent Placements Awaiting Published Coordinates</h3>
+              <p class="small-note">Confirmed ancient R1b samples in Discover without published lat/lon coordinates yet.</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Ancient samples awaiting coordinates">
+                <table class="data-table" id="anc-pend-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Date</th>
+                      <th>SNP</th>
+                      <th>Major Clade</th>
+                      <th>Country</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COUNTRIES & CROSS-CLADE HEATMAP -->
+      <section role="tabpanel" id="panel-geo" aria-labelledby="tab-geo" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>True Homelands: Testing-Adjusted Country Heatmap &amp; Living Men</h2>
+              <p class="lead">
+                Raw FTDNA kit counts are heavily skewed toward English-speaking countries. Dividing by each country's total
+                FTDNA Y-DNA testers reveals the true geographic signature of every R1b superpower on one grid.
+              </p>
+            </div>
+            <div class="seg-control" role="group" aria-label="Heatmap metric">
+              <button type="button" id="hm-mode-prev" class="seg-btn active">% of Country's Testers</button>
+              <button type="button" id="hm-mode-within" class="seg-btn">% Share Within Country's R1b</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chart-title-row">
+              <h3>21-Country &times; 10-Clade Normalized Prevalence Matrix</h3>
+              <span class="badge-neutral">Each column shaded to its own peak &middot; Click any cell to drill down below</span>
+            </div>
+            <div id="r1b-heatmap-wrap" class="heatmap-wrap" tabindex="0" role="region" aria-label="Country by clade normalized prevalence heatmap"></div>
+          </div>
+
+          <div class="card">
+            <div class="triage-controls">
+              <label for="geo-clade-select" class="lookup-label">Inspect Clade:</label>
+              <select id="geo-clade-select" class="select-input"></select>
+              <div class="seg-control" role="group" aria-label="Country bar chart mode">
+                <button type="button" id="mode-prev" class="seg-btn active">Adjusted Share (%)</button>
+                <button type="button" id="mode-pop" class="seg-btn">Est. Living Men</button>
+                <button type="button" id="mode-raw" class="seg-btn">Raw Headcount</button>
+              </div>
+              <label class="toggle-chip" id="geo-include-diaspora-wrap" hidden>
+                <input type="checkbox" id="geo-include-diaspora" />
+                <span>Include US / Canada / Australia / Mexico</span>
+              </label>
+            </div>
+            <h3 id="geo-chart-title" style="margin-bottom:0.2rem;">—</h3>
+            <p class="small-note" id="geo-chart-sub"></p>
+            <div id="geo-bar-chart" class="chart-stage-md"></div>
+            <p class="footnote" id="geo-chart-footnote"></p>
+          </div>
+
+          <div class="card deferred-table-card">
+            <h3>Featured Macro R1b Clades Summary (Click any row to inspect above)</h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Major R1b clades summary">
+              <table class="data-table" id="global-matrix-table">
+                <thead>
+                  <tr>
+                    <th>Clade &amp; Signature</th>
+                    <th>TMRCA</th>
+                    <th>Global Testers</th>
+                    <th>% of R1b</th>
+                    <th>Top Homeland (Adj. Share)</th>
+                    <th>Ancient DNA</th>
+                    <th>Links</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CLADE COMPARATOR & COMPANION TOOLS -->
+      <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
+        <div class="panel-inner">
+          <div class="section-head">
+            <div>
+              <h2>Head-to-Head Clade Comparator &amp; Ecosystem Tools</h2>
+              <p class="lead">
+                Compare any two Macro R1b clades side-by-side — TMRCA, bottleneck span, global tester base, estimated
+                Old-World living male carriers, and top geographic homelands.
+              </p>
+            </div>
+            <div class="lookup-examples">
+              <span class="muted" style="font-size:0.75rem;">Classic matchups:</span>
+              <button type="button" class="example-chip" data-cmp-pair="R-U106|R-L21">U106 vs L21</button>
+              <button type="button" class="example-chip" data-cmp-pair="R-DF27|R-U152">DF27 vs U152</button>
+              <button type="button" class="example-chip" data-cmp-pair="R-Z2103|R-L51">Z2103 vs L51</button>
+              <button type="button" class="example-chip" data-cmp-pair="R-DF19|R-S1194">DF19 vs S1194</button>
+              <button type="button" class="example-chip" data-cmp-pair="R-V88|R-M73">V88 vs M73</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="compare-pickers">
+              <div>
+                <label for="cmp-select-a" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Clade A</label>
+                <select id="cmp-select-a" class="select-input" style="width:100%;"></select>
+              </div>
+              <div class="compare-vs">vs.</div>
+              <div>
+                <label for="cmp-select-b" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Clade B</label>
+                <select id="cmp-select-b" class="select-input" style="width:100%;"></select>
+              </div>
+            </div>
+            <div id="cmp-output"></div>
+          </div>
+
+          <div class="card">
+            <h3>Recommended Companion Tools (Built to Complement, Not Duplicate)</h3>
+            <div class="companion-grid">
+              <div class="companion-card">
+                <div>
+                  <h4>R-S1194 Deep Subclade Atlas (Example Leaf-Level Companion)</h4>
+                  <p>
+                    Shows what this same atlas architecture unlocks at 100% leaf resolution for a single subclade: all 349
+                    clades, Roman &amp; Medieval LTT pulses, BAM-verified ancient DNA errata, and STR convergence analysis.
+                  </p>
+                </div>
+                <a class="btn-primary" href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">Open R-S1194 Atlas &nearr;</a>
+              </div>
+              <div class="companion-card">
+                <div>
+                  <h4>YClade — Free Browser STR &amp; SNP Haplogroup Predictor</h4>
+                  <p>
+                    Need to place an individual kit from 12–111 Y-STRs or raw autosomal/VCF data? YClade runs 100% locally in
+                    your browser using 166,500+ SNP-confirmed training kits — zero overlap with this macro population atlas.
+                  </p>
+                </div>
+                <a class="btn-secondary" href="https://yclade.vercel.app/str" target="_blank" rel="noopener">Open YClade Predictor &nearr;</a>
+              </div>
+              <div class="companion-card">
+                <div>
+                  <h4>FTDNA R1b ALL Subclades Group &amp; Discover</h4>
+                  <p>
+                    Join the FTDNA R1b ALL Subclades project (~30,000+ members) or inspect any terminal SNP's full Time Tree,
+                    Scientific Details, and Country Frequency page directly on FTDNA Discover.
+                  </p>
+                </div>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                  <a class="btn-secondary" href="https://www.familytreedna.com/groups/r-1b/about" target="_blank" rel="noopener">FTDNA R1b Group &nearr;</a>
+                  <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">Discover R-M343 &nearr;</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="method-banner">
+            <strong>Data Provenance &amp; EU GDPR Privacy Guarantee:</strong> All data in this Macro R1b Atlas is compiled
+            exclusively from public aggregate FTDNA Discover JSON endpoints (<code>discover.familytreedna.com</code>) and
+            published ancient DNA coordinates. No individual kit numbers, living-person surnames, or private project records
+            are collected or published.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          <strong>Macro R1b Comparative Atlas</strong> &middot; Public aggregate data from
+          <a href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">FTDNA Discover</a>
+          (<span id="ftr-ver">v2026.11.29</span>, snapshot <span id="ftr-date">—</span>) &middot; 100% GDPR-clean (zero member PII).
+        </p>
+        <div class="footer-right">
+          <a href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">R-S1194 Deep Atlas</a>
+          <span>&middot;</span>
+          <a href="https://yclade.vercel.app/str" target="_blank" rel="noopener">YClade STR Predictor</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
