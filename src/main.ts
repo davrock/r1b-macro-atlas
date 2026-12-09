@@ -6,8 +6,6 @@ import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initCladeCompareModule } from './charts/cladeCompare';
 import {
   mountCiteButton,
-  mountCsvExportButton,
-  mountSvgExportButton,
   readUrlState,
   syncUrlState,
   wireKeyboardShortcuts,
@@ -457,19 +455,6 @@ async function boot() {
   hydrateOverview(data, jumpGeoClade, tabs.activate);
   hydrateLookup(data, { jumpPhyloClade, jumpGeoClade, jumpAncientClade });
 
-  const credit = `Macro R1b Atlas (R-M343) · FTDNA Discover v${data.meta.discover_tree_version} · https://davrock.github.io/r1b-macro-atlas/`;
-  mountSvgExportButton('ltt-chart', 'r1b-macro-branching-timeline', credit);
-  mountSvgExportButton('phylo-sunburst', 'r1b-macro-phylogeny-wheel', credit);
-  mountSvgExportButton('anc-map', 'r1b-macro-ancient-dna-map', credit);
-  mountSvgExportButton('r1b-bias-chart', 'r1b-macro-testing-bias', credit);
-  mountCsvExportButton('anc-geo-table', 'r1b-macro-ancient-burials', () => ({
-    headers: ['Code', 'Name', 'Mean Year', 'Haplogroup', 'Major Clade', 'Site', 'Country', 'Culture', 'Lat', 'Lon', 'Discover URL'],
-    rows: data.ancient.geocoded.map((a) => [a.code, a.name, a.year_mean, a.haplogroup, a.major_clade, a.site, a.country, a.culture, a.lat, a.lon, a.discover_url]),
-  }));
-  mountCsvExportButton('global-matrix-table', 'r1b-macro-major-clades', () => ({
-    headers: ['Clade', 'Label', 'Region', 'Formed Mean', 'TMRCA Mean', 'Bottleneck Yrs', 'Global Kits', 'Share of R1b %', 'Ancient Burials'],
-    rows: data.major_clades.map((c) => [c.clade, c.label, c.region_tag, c.formed_mean, c.tmrca_mean, c.bottleneck_yrs, c.global_testers, c.share_of_r1b_pct, c.ancient_count]),
-  }));
   mountCiteButton(
     `Macro R1b Phylogeny, Diversification & Ancient DNA Atlas (R-M343). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient genomes. https://davrock.github.io/r1b-macro-atlas/`,
   );
