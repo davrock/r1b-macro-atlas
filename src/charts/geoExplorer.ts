@@ -87,9 +87,9 @@ export function initGeoExplorerModule(
             const ratio = v && v > 0 ? Math.min(1, v / mx) : 0;
             const bg =
               ratio > 0
-                ? d3.color(col.color)?.copy({ opacity: 0.08 + ratio * 0.72 }).formatRgb() ?? 'transparent'
+                ? d3.color(col.color)?.copy({ opacity: 0.06 + ratio * 0.54 }).formatRgb() ?? 'transparent'
                 : 'transparent';
-            const fg = ratio > 0.56 ? '#ffffff' : '#0f172a';
+            const fg = ratio > 0.68 ? '#ffffff' : 'var(--ink)';
             const txt =
               v === null || v === undefined
                 ? '—'

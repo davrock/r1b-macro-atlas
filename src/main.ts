@@ -11,7 +11,7 @@ import {
   wireKeyboardShortcuts,
   wireShareButton,
 } from './utils/atlasTools';
-import { resolveSnpAlias, yfullUrl } from './utils/editorialAtlas';
+import { initThemeToggle, resolveSnpAlias, yfullUrl } from './utils/editorialAtlas';
 
 function createTooltip() {
   const tip = document.getElementById('tooltip')!;
@@ -393,6 +393,7 @@ function setupTabs(onTabActivate: (panelId: string) => void) {
 }
 
 async function boot() {
+  initThemeToggle();
   const res = await fetch('./data/r1b-macro-atlas.json');
   if (!res.ok) throw new Error(`Failed to load r1b-macro-atlas.json: ${res.status}`);
   const data = (await res.json()) as AtlasData;
