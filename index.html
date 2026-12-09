@@ -9,6 +9,16 @@
       name="description"
       content="Comparative Macro R1b (R-M343) Atlas: side-by-side Lineage-Through-Time waves across L21, U106, DF27, U152, Z2103, DF19, S1194, L238 and V88, zoomable phylogeny wheel, Eurasia & Africa ancient DNA timeline, and testing-bias-adjusted country prevalence heatmap."
     />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="canonical" href="https://davrock.github.io/r1b-macro-atlas/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Y-DNA Atlas Suite" />
+    <meta property="og:title" content="Macro R1b Phylogeny, Diversification &amp; Ancient DNA Atlas (R-M343)" />
+    <meta property="og:description" content="Compare R-L21, R-U106, R-DF27, R-U152, R-Z2103, R-DF19, R-S1194, R-L238 &amp; R-V88 across 302,358 testers and 1,700 geocoded ancient R1b genomes." />
+    <meta property="og:url" content="https://davrock.github.io/r1b-macro-atlas/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Macro R1b Phylogeny &amp; Ancient DNA Atlas (R-M343)" />
+    <meta name="twitter:description" content="Interactive comparative atlas of all major R1b lineages, ancient DNA migrations, and testing-bias-adjusted European homelands." />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
@@ -16,7 +26,7 @@
       <div class="tier-bar-inner">
         <div class="tier-crumbs">
           <span style="font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-right:0.3rem;">Y-DNA Atlas Suite:</span>
-          <a class="tier-link" href="https://davrock.github.io/ydna-world-atlas/">Tier 1 &middot; World Y-DNA (A0-T)</a>
+          <a class="tier-link" href="https://davrock.github.io/ydna-world-atlas/">Tier 1 &middot; World Y-DNA (A-PR2921)</a>
           <span class="tier-sep">&rsaquo;</span>
           <span class="tier-current">Tier 2 &middot; Macro R1b (R-M343)</span>
           <span class="tier-sep">&rsaquo;</span>
@@ -39,6 +49,7 @@
           </p>
         </div>
         <div class="header-actions">
+          <button type="button" class="btn-secondary" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">&#128279; Copy Share Link</button>
           <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
           <a class="btn-secondary" href="./poster.html" target="_blank" rel="noopener">Print / 1-Page Poster</a>
           <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
@@ -421,7 +432,14 @@
 
           <div class="map-layout">
             <div class="card">
-              <div class="map-legend" id="anc-legend"></div>
+              <div class="map-toolbar">
+                <div class="map-legend" id="anc-legend"></div>
+                <div class="map-view-strip" role="group" aria-label="R1b map region presets">
+                  <button type="button" class="mini-view-btn active" data-map-view="eurasia">Europe &amp; Steppe</button>
+                  <button type="button" class="mini-view-btn" data-map-view="west-europe">Western Europe</button>
+                  <button type="button" class="mini-view-btn" data-map-view="old-world">Full Old World (incl. Africa &amp; Central Asia)</button>
+                </div>
+              </div>
               <div id="anc-map" class="map-stage"></div>
             </div>
             <div class="side-stack">
@@ -429,8 +447,8 @@
               <div class="card">
                 <h3>Map Reading Tips</h3>
                 <ul class="insight-list" style="font-size:0.82rem;">
-                  <li><strong>Click any clade pill</strong> above the map to isolate a single lineage (e.g. <code>R-Z2103</code> vs <code>R-U106</code> vs <code>R-DF27</code>).</li>
-                  <li><strong>Switch to Full Old World</strong> to view Saharan/Levantine <code>R-V88</code> and Central Asian <code>R-M73</code> burials alongside Europe.</li>
+                  <li><strong>Scroll to zoom &amp; drag to pan</strong> anywhere across Eurasia &amp; Africa, or click any clade pill (e.g. <code>R-V88</code>, <code>R-M73</code>, <code>R-Z2103</code>, <code>R-L21</code>) to auto-frame its burials.</li>
+                  <li><strong>Click any row in the catalog</strong> below to highlight and zoom straight to that burial’s dig site.</li>
                   <li><strong>Dashed outline dots</strong> indicate low-coverage or basal Discover placements where deeper downstream SNPs were not covered.</li>
                 </ul>
               </div>

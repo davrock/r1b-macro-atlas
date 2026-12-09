@@ -4,6 +4,15 @@ import { initPhyloExplorerModule } from './charts/phyloExplorer';
 import { initAncientMapModule } from './charts/ancientMap';
 import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initCladeCompareModule } from './charts/cladeCompare';
+import {
+  mountCiteButton,
+  mountCsvExportButton,
+  mountSvgExportButton,
+  readUrlState,
+  syncUrlState,
+  wireKeyboardShortcuts,
+  wireShareButton,
+} from './utils/atlasTools';
 
 function createTooltip() {
   const tip = document.getElementById('tooltip')!;
@@ -397,36 +406,86 @@ async function boot() {
   const geo = initGeoExplorerModule(data, showTip, hideTip);
   initCladeCompareModule(data);
 
+  let activeTabName = 'ltt';
+  let activeClade: string | null = null;
+  const panelToTab: Record<string, string> = {
+    'panel-ltt': 'ltt',
+    'panel-phylo': 'phylo',
+    'panel-ancient': 'ancient',
+    'panel-geo': 'geo',
+    'panel-compare': 'compare',
+  };
+  const tabToIdx: Record<string, number> = { ltt: 0, phylo: 1, ancient: 2, geo: 3, compare: 4 };
+
   const tabs = setupTabs((panelId) => {
+    activeTabName = panelToTab[panelId] || 'ltt';
+    syncUrlState(activeTabName, activeClade);
     if (panelId === 'panel-ltt') ltt.rerender();
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
   });
 
   jumpAncientEraRef = (cutoffYear: number, bucketKey: string | null) => {
+    activeClade = bucketKey;
     tabs.activate(2);
     ancient.jumpToEra(cutoffYear, bucketKey);
     document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const jumpPhyloClade = (cladeKey: string) => {
+    activeClade = cladeKey;
     tabs.activate(1);
     phylo.zoomToClade(cladeKey);
+    syncUrlState('phylo', cladeKey);
     document.getElementById('panel-phylo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const jumpGeoClade = (cladeKey: string) => {
+    activeClade = cladeKey;
     tabs.activate(3);
     geo.selectClade(cladeKey);
+    syncUrlState('geo', cladeKey);
     document.getElementById('panel-geo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const jumpAncientClade = (bucketKey: string | null, sampleCode?: string) => {
+    activeClade = bucketKey;
     tabs.activate(2);
     ancient.filterByBucket(bucketKey, sampleCode);
+    syncUrlState('ancient', bucketKey);
     document.getElementById('panel-ancient')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   hydrateOverview(data, jumpGeoClade, tabs.activate);
   hydrateLookup(data, { jumpPhyloClade, jumpGeoClade, jumpAncientClade });
+
+  const credit = `Macro R1b Atlas (R-M343) · FTDNA Discover v${data.meta.discover_tree_version} · https://davrock.github.io/r1b-macro-atlas/`;
+  mountSvgExportButton('ltt-chart', 'r1b-macro-branching-timeline', credit);
+  mountSvgExportButton('phylo-sunburst', 'r1b-macro-phylogeny-wheel', credit);
+  mountSvgExportButton('anc-map', 'r1b-macro-ancient-dna-map', credit);
+  mountSvgExportButton('r1b-bias-chart', 'r1b-macro-testing-bias', credit);
+  mountCsvExportButton('anc-geo-table', 'r1b-macro-ancient-burials', () => ({
+    headers: ['Code', 'Name', 'Mean Year', 'Haplogroup', 'Major Clade', 'Site', 'Country', 'Culture', 'Lat', 'Lon', 'Discover URL'],
+    rows: data.ancient.geocoded.map((a) => [a.code, a.name, a.year_mean, a.haplogroup, a.major_clade, a.site, a.country, a.culture, a.lat, a.lon, a.discover_url]),
+  }));
+  mountCsvExportButton('global-matrix-table', 'r1b-macro-major-clades', () => ({
+    headers: ['Clade', 'Label', 'Region', 'Formed Mean', 'TMRCA Mean', 'Bottleneck Yrs', 'Global Kits', 'Share of R1b %', 'Ancient Burials'],
+    rows: data.major_clades.map((c) => [c.clade, c.label, c.region_tag, c.formed_mean, c.tmrca_mean, c.bottleneck_yrs, c.global_testers, c.share_of_r1b_pct, c.ancient_count]),
+  }));
+  mountCiteButton(
+    `Macro R1b Phylogeny, Diversification & Ancient DNA Atlas (R-M343). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient genomes. https://davrock.github.io/r1b-macro-atlas/`,
+  );
+  wireShareButton('share-view-btn', () => ({ tab: activeTabName, clade: activeClade }));
+  wireKeyboardShortcuts();
+
+  const initialUrl = readUrlState();
+  if (initialUrl.tab && initialUrl.tab in tabToIdx) {
+    activeClade = initialUrl.clade;
+    tabs.activate(tabToIdx[initialUrl.tab]);
+    if (initialUrl.clade) {
+      if (initialUrl.tab === 'phylo') phylo.zoomToClade(initialUrl.clade);
+      else if (initialUrl.tab === 'geo') geo.selectClade(initialUrl.clade);
+      else if (initialUrl.tab === 'ancient') ancient.filterByBucket(initialUrl.clade);
+    }
+  }
 
   let resizeTimer: number | null = null;
   window.addEventListener('resize', () => {

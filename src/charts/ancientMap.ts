@@ -6,10 +6,10 @@ import { fmtYear } from './ltt';
 
 type MapView = 'eurasia' | 'west-europe' | 'old-world';
 
-const MAP_VIEWS: Record<MapView, { center: [number, number]; scale: number; label: string }> = {
-  eurasia: { center: [19, 49], scale: 520, label: 'Europe & Pontic Steppe' },
-  'west-europe': { center: [4, 49.5], scale: 1080, label: 'Western & Central Europe' },
-  'old-world': { center: [26, 36], scale: 295, label: 'Full Old World (Europe, Steppe & Africa)' },
+const REGION_BOUNDS: Record<MapView, [[number, number], [number, number]]> = {
+  eurasia: [[-13, 33], [58, 66]],
+  'west-europe': [[-12, 36], [22, 60]],
+  'old-world': [[-18, 4], [96, 68]],
 };
 
 interface CultureBucketDef {
@@ -33,6 +33,13 @@ const CULTURE_BUCKETS: CultureBucketDef[] = [
   { id: 'med_ins', label: 'Medieval Britain & Ireland', era: '500–1500 CE', test: (c) => /medieval british|medieval irish|medieval scottish|medieval english/i.test(c) },
   { id: 'med_cont', label: 'Medieval Continental / Flemish', era: '500–1500 CE', test: (c) => /flemish|medieval german|medieval danish|medieval hungarian|medieval french|medieval spanish/i.test(c) },
 ];
+
+interface PlottedSample extends AncientSample {
+  plotLat: number;
+  plotLon: number;
+  px: number;
+  py: number;
+}
 
 export function initAncientMapModule(
   data: AtlasData,
@@ -59,9 +66,10 @@ export function initAncientMapModule(
   }
   let selectedBucket: string | null = null;
   let selectedCultureId: string | null = null;
-  let currentView: MapView = 'eurasia';
+  let currentView: MapView | null = 'eurasia';
+  let currentK = 1;
+  let highlightedCode: string | null = null;
 
-  // Map each geocoded sample to a culture horizon ID
   const sampleCultureMap = new Map<string, string>();
   for (const a of data.ancient.geocoded) {
     const cStr = a.culture || '';
@@ -73,10 +81,60 @@ export function initAncientMapModule(
     }
   }
 
+  // Natural Earth projection fitted to Full Old World + North Atlantic (so all presets share 1 smooth zoomable globe)
+  const W = 800;
+  const H = 470;
+  const fitGeo = {
+    type: 'Feature' as const,
+    geometry: {
+      type: 'MultiPoint' as const,
+      coordinates: [
+        [-22, 2],
+        [102, 2],
+        [25, 2],
+        [25, 70],
+      ],
+    },
+    properties: {},
+  };
+  const proj = d3.geoNaturalEarth1().fitExtent(
+    [
+      [12, 12],
+      [W - 12, H - 12],
+    ],
+    fitGeo,
+  );
+  const pathGen = d3.geoPath(proj);
+
+  // Compact golden-angle phyllotaxis jitter (<= 0.28 deg) + chronological layering (oldest underneath, newest on top)
+  const coordCounts = new Map<string, number>();
+  const plotted: PlottedSample[] = data.ancient.geocoded
+    .map((a) => {
+      const key = `${a.lat!.toFixed(2)},${a.lon!.toFixed(2)}`;
+      const idx = coordCounts.get(key) || 0;
+      coordCounts.set(key, idx + 1);
+      const angle = idx * 2.399963229728653;
+      const radius = idx === 0 ? 0 : Math.min(0.28, 0.05 * Math.sqrt(idx));
+      const plotLat = a.lat! + Math.sin(angle) * radius * 0.68;
+      const plotLon = a.lon! + Math.cos(angle) * radius;
+      const pt = proj([plotLon, plotLat]) || [-999, -999];
+      return { ...a, plotLat, plotLon, px: pt[0], py: pt[1] };
+    })
+    .sort((a, b) => (a.year_mean ?? -99999) - (b.year_mean ?? -99999));
+
+  const sampleByCode = new Map(plotted.map((a) => [a.code, a]));
+
+  function setActiveViewButtons(view: MapView | null) {
+    currentView = view;
+    document.querySelectorAll<HTMLButtonElement>('[data-map-view]').forEach((b) => {
+      b.classList.toggle('active', view !== null && b.dataset.mapView === view);
+    });
+  }
+
   function renderCultureGrid() {
     if (!cultureGridEl) return;
     const cards = CULTURE_BUCKETS.map((cb) => {
-      const members = data.ancient.geocoded.filter((a) => sampleCultureMap.get(a.code) === cb.id);
+      const members = plotted.filter((a) => sampleCultureMap.get(a.code) === cb.id);
       if (members.length === 0) return '';
       const counts = new Map<string, { n: number; col: string }>();
       for (const m of members) {
@@ -115,8 +173,10 @@ export function initAncientMapModule(
         selectedCultureId = id === '__CLEAR__' || selectedCultureId === id ? null : id;
         if (selectedCultureId) sliderEl.value = sliderEl.max;
         renderCultureGrid();
-        updateMap();
+        const shown = updateMap();
         renderGeoTable();
+        if (selectedCultureId || selectedBucket) autoFrameSamples(shown);
+        else zoomToRegion('eurasia');
       });
     });
   }
@@ -137,8 +197,10 @@ export function initAncientMapModule(
         const key = btn.dataset.bucket!;
         selectedBucket = key === '__ALL__' || selectedBucket === key ? null : key;
         renderLegend();
-        updateMap();
+        const shown = updateMap();
         renderGeoTable();
+        if (selectedBucket || selectedCultureId) autoFrameSamples(shown);
+        else zoomToRegion('eurasia');
       });
     });
   }
@@ -160,9 +222,10 @@ export function initAncientMapModule(
     .join('');
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const world = feature(countriesAtlas as any, (countriesAtlas as any).objects.countries) as any;
+  const worldAll = feature(countriesAtlas as any, (countriesAtlas as any).objects.countries) as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const landFeatures = (worldAll.features as any[]).filter((f) => String(f.id) !== '010');
 
-  // Compute empirical median centroids of major expansion waves for optional Migration Centroid Arrows
   function medianOf(arr: number[]): number {
     const s = [...arr].sort((a, b) => a - b);
     return s[Math.floor(s.length / 2)];
@@ -190,22 +253,8 @@ export function initAncientMapModule(
     ...(u106Hub ? [{ from: beakerHub, to: u106Hub, color: '#2563EB', label: 'R-U106 North Sea / Germanic', minYear: -2400 }] : []),
   ];
 
-  // Deterministic micro-offset for co-located sites
-  const coordCounts = new Map<string, number>();
-  const jittered = data.ancient.geocoded.map((a) => {
-    const key = `${a.lat!.toFixed(2)},${a.lon!.toFixed(2)}`;
-    const idx = coordCounts.get(key) || 0;
-    coordCounts.set(key, idx + 1);
-    const angle = idx * 1.25;
-    const radius = idx === 0 ? 0 : 0.25 + Math.min(idx, 12) * 0.08;
-    return {
-      ...a,
-      plotLat: a.lat! + Math.sin(angle) * radius * 0.65,
-      plotLon: a.lon! + Math.cos(angle) * radius,
-    };
-  });
-
   function showDetail(a: AncientSample) {
+    highlightedCode = a.code;
     const range =
       a.year_upper !== null && a.year_lower !== null
         ? `${fmtYear(a.year_upper)} – ${fmtYear(a.year_lower)}`
@@ -229,15 +278,12 @@ export function initAncientMapModule(
         <dd><a href="${a.discover_url}" target="_blank" rel="noopener">View on FTDNA Discover &nearr;</a></dd>
       </dl>
     `;
-  }
-
-  if (data.ancient.geocoded.length > 0) {
-    showDetail(data.ancient.geocoded[0]);
+    applyZoomStyling();
   }
 
   function renderGeoTable() {
     const q = (searchEl?.value || '').trim().toLowerCase();
-    const filtered = data.ancient.geocoded.filter((a) => {
+    const filtered = plotted.filter((a) => {
       if (selectedBucket && a.major_clade !== selectedBucket) return false;
       if (selectedCultureId && sampleCultureMap.get(a.code) !== selectedCultureId) return false;
       if (!q) return true;
@@ -264,11 +310,18 @@ export function initAncientMapModule(
         </tr>`,
       )
       .join('');
-    const sampleByCode = new Map(data.ancient.geocoded.map((a) => [a.code, a]));
     geoBody.querySelectorAll<HTMLTableRowElement>('tr[data-code]').forEach((tr) => {
       tr.addEventListener('click', () => {
         const s = sampleByCode.get(tr.dataset.code!);
-        if (s) showDetail(s);
+        if (s) {
+          showDetail(s);
+          const targetK = Math.max(currentK, 3.2);
+          setActiveViewButtons(null);
+          svg
+            .transition()
+            .duration(420)
+            .call(zoom.transform, d3.zoomIdentity.translate(W / 2 - s.px * targetK, H / 2 - s.py * targetK).scale(targetK));
+        }
       });
     });
   }
@@ -276,17 +329,16 @@ export function initAncientMapModule(
   searchEl?.addEventListener('input', renderGeoTable);
 
   const mapEl = document.getElementById('anc-map')!;
-  const W = 780;
-  const H = 470;
+  mapEl.innerHTML = '';
   const svg = d3
     .select(mapEl)
     .append('svg')
     .attr('viewBox', `0 0 ${W} ${H}`)
     .style('width', '100%')
     .style('height', 'auto')
-    .style('display', 'block');
+    .style('display', 'block')
+    .style('cursor', 'grab');
 
-  // Arrowhead markers per color
   const defs = svg.append('defs');
   for (const r of migrationRoutes) {
     const mid = `arr-${r.color.replace('#', '')}`;
@@ -297,8 +349,8 @@ export function initAncientMapModule(
         .attr('viewBox', '0 0 10 10')
         .attr('refX', 7)
         .attr('refY', 5)
-        .attr('markerWidth', 6)
-        .attr('markerHeight', 6)
+        .attr('markerWidth', 5.5)
+        .attr('markerHeight', 5.5)
         .attr('orient', 'auto-start-reverse')
         .append('path')
         .attr('d', 'M 0 1.5 L 10 5 L 0 8.5 z')
@@ -307,36 +359,151 @@ export function initAncientMapModule(
   }
 
   svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#e8f1f8');
-  const mapLayer = svg.append('g');
-  const dotLayer = svg.append('g');
-  const arrowLayer = svg.append('g');
+  const zoomRoot = svg.append('g');
+  const gratPath = zoomRoot
+    .append('path')
+    .datum(d3.geoGraticule10())
+    .attr('d', pathGen as never)
+    .attr('fill', 'none')
+    .attr('stroke', '#d6e4f0')
+    .attr('stroke-width', 0.45);
+  const landPaths = zoomRoot
+    .append('g')
+    .selectAll('path')
+    .data(landFeatures)
+    .join('path')
+    .attr('d', pathGen as never)
+    .attr('fill', '#fdfcf9')
+    .attr('stroke', '#cbd5e1')
+    .attr('stroke-width', 0.65);
 
-  function getProjection() {
-    const v = MAP_VIEWS[currentView];
-    return d3.geoMercator().center(v.center).scale(v.scale).translate([W / 2, H / 2]);
+  const dotLayer = zoomRoot.append('g');
+  const arrowLayer = zoomRoot.append('g');
+
+  const zoomCtrl = document.createElement('div');
+  zoomCtrl.className = 'map-zoom-controls';
+  zoomCtrl.innerHTML = `
+    <button type="button" class="map-zoom-btn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" class="map-zoom-btn" data-zoom="out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+    <button type="button" class="map-zoom-btn" data-zoom="reset" aria-label="Reset view" title="Reset view">&#8634;</button>
+  `;
+  mapEl.appendChild(zoomCtrl);
+
+  const hintEl = document.createElement('div');
+  hintEl.className = 'map-zoom-hint';
+  mapEl.appendChild(hintEl);
+
+  function updateHint() {
+    const viewLabel =
+      currentView === 'eurasia'
+        ? 'Europe & Steppe'
+        : currentView === 'west-europe'
+          ? 'Western Europe'
+          : currentView === 'old-world'
+            ? 'Full Old World'
+            : 'Custom zoom';
+    hintEl.textContent = `Scroll to zoom · Drag to pan · ${viewLabel} (${currentK.toFixed(1)}×)`;
   }
 
-  function drawBaseMap() {
-    const proj = getProjection();
-    const path = d3.geoPath(proj);
-    mapLayer.selectAll('*').remove();
-    mapLayer
-      .selectAll('path')
-      .data(world.features)
-      .join('path')
-      .attr('d', path as never)
-      .attr('fill', '#fdfcf9')
-      .attr('stroke', '#cbd5e1')
-      .attr('stroke-width', 0.7);
+  function dotRadius(d: PlottedSample, cutoff: number): number {
+    const isHl = highlightedCode === d.code;
+    const isRecent = d.year_mean !== null && d.year_mean > cutoff - 400;
+    const base = isHl ? 5.6 : isRecent ? 4.4 : 3.3;
+    return base / Math.pow(currentK, 0.58);
   }
 
-  function updateMap() {
+  function applyZoomStyling() {
+    const cutoff = Number(sliderEl.value);
+    gratPath.attr('stroke-width', 0.45 / currentK);
+    landPaths.attr('stroke-width', 0.65 / currentK);
+    dotLayer
+      .selectAll<SVGCircleElement, PlottedSample>('circle')
+      .attr('r', (d) => dotRadius(d, cutoff))
+      .attr('stroke', (d) => (highlightedCode === d.code ? '#0f172a' : d.uncertain_placement ? '#0f172a' : '#ffffff'))
+      .attr('stroke-width', (d) => (highlightedCode === d.code ? 1.8 : d.uncertain_placement ? 1.0 : 0.7) / Math.pow(currentK, 0.65));
+    arrowLayer.selectAll('path.arrow-halo').attr('stroke-width', 4.0 / Math.pow(currentK, 0.72));
+    arrowLayer
+      .selectAll('path.arrow-line')
+      .attr('stroke-width', 2.2 / Math.pow(currentK, 0.72))
+      .attr('stroke-dasharray', `${(5.5 / Math.pow(currentK, 0.65)).toFixed(2)},${(2.8 / Math.pow(currentK, 0.65)).toFixed(2)}`);
+  }
+
+  const zoom = d3
+    .zoom<SVGSVGElement, unknown>()
+    .scaleExtent([0.85, 14])
+    .translateExtent([
+      [-120, -80],
+      [W + 120, H + 80],
+    ])
+    .on('start', () => svg.style('cursor', 'grabbing'))
+    .on('end', () => svg.style('cursor', 'grab'))
+    .on('zoom', (ev) => {
+      zoomRoot.attr('transform', ev.transform.toString());
+      currentK = ev.transform.k;
+      if (ev.sourceEvent) setActiveViewButtons(null);
+      applyZoomStyling();
+      updateHint();
+    });
+
+  svg.call(zoom);
+
+  function transformForPixelBox(x0: number, y0: number, x1: number, y1: number, pad = 26, maxK = 6.5): d3.ZoomTransform {
+    const dx = Math.max(24, x1 - x0);
+    const dy = Math.max(24, y1 - y0);
+    const k = Math.max(0.95, Math.min(maxK, (W - pad * 2) / dx, (H - pad * 2) / dy));
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    return d3.zoomIdentity.translate(W / 2 - cx * k, H / 2 - cy * k).scale(k);
+  }
+
+  function zoomToRegion(view: MapView, animate = true) {
+    setActiveViewButtons(view);
+    const [[lonMin, latMin], [lonMax, latMax]] = REGION_BOUNDS[view];
+    const corners = [
+      proj([lonMin, latMax]),
+      proj([lonMax, latMax]),
+      proj([lonMin, latMin]),
+      proj([lonMax, latMin]),
+    ].filter((p): p is [number, number] => p !== null);
+    const xs = corners.map((c) => c[0]);
+    const ys = corners.map((c) => c[1]);
+    const target = transformForPixelBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 18, 8);
+    if (animate) svg.transition().duration(450).call(zoom.transform, target);
+    else svg.call(zoom.transform, target);
+  }
+
+  function autoFrameSamples(samples: PlottedSample[]) {
+    if (samples.length === 0) return;
+    const xs = samples.map((s) => s.px).sort((a, b) => a - b);
+    const ys = samples.map((s) => s.py).sort((a, b) => a - b);
+    const trim = samples.length > 15 ? Math.floor(samples.length * 0.04) : 0;
+    const target = transformForPixelBox(xs[trim], ys[trim], xs[xs.length - 1 - trim], ys[ys.length - 1 - trim], 36, 5.2);
+    setActiveViewButtons(null);
+    svg.transition().duration(450).call(zoom.transform, target);
+  }
+
+  zoomCtrl.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.zoom;
+      if (act === 'in') {
+        setActiveViewButtons(null);
+        svg.transition().duration(250).call(zoom.scaleBy, 1.65);
+      } else if (act === 'out') {
+        setActiveViewButtons(null);
+        svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.65);
+      } else {
+        zoomToRegion('eurasia');
+      }
+    });
+  });
+
+  function updateMap(): PlottedSample[] {
     const cutoff = Number(sliderEl.value);
     const showUnc = uncToggle.checked;
     const showArrows = arrowsToggle ? arrowsToggle.checked : true;
     yearLabelEl.textContent = fmtYear(cutoff);
 
-    const visible = jittered.filter((a) => {
+    const visible = plotted.filter((a) => {
       if (a.year_mean !== null && a.year_mean > cutoff) return false;
       if (!showUnc && a.uncertain_placement) return false;
       if (selectedBucket && a.major_clade !== selectedBucket) return false;
@@ -344,20 +511,19 @@ export function initAncientMapModule(
       return true;
     });
 
-    countLabelEl.textContent = `${visible.length.toLocaleString()} of ${data.ancient.geocoded.length.toLocaleString()} burials shown`;
-    const proj = getProjection();
+    countLabelEl.textContent = `${visible.length.toLocaleString()} of ${plotted.length.toLocaleString()} burials shown`;
 
     dotLayer
-      .selectAll<SVGCircleElement, (typeof jittered)[number]>('circle')
+      .selectAll<SVGCircleElement, PlottedSample>('circle')
       .data(visible, (d) => d.code)
       .join('circle')
-      .attr('cx', (d) => (proj([d.plotLon, d.plotLat]) || [-99, -99])[0])
-      .attr('cy', (d) => (proj([d.plotLon, d.plotLat]) || [-99, -99])[1])
-      .attr('r', (d) => (d.year_mean !== null && d.year_mean > cutoff - 400 ? 6.2 : 4.5))
+      .attr('cx', (d) => d.px)
+      .attr('cy', (d) => d.py)
+      .attr('r', (d) => dotRadius(d, cutoff))
       .attr('fill', (d) => d.color)
       .attr('fill-opacity', (d) => (d.uncertain_placement ? 0.5 : 0.86))
-      .attr('stroke', (d) => (d.uncertain_placement ? '#0f172a' : '#ffffff'))
-      .attr('stroke-width', (d) => (d.uncertain_placement ? 1.1 : 0.9))
+      .attr('stroke', (d) => (highlightedCode === d.code ? '#0f172a' : d.uncertain_placement ? '#0f172a' : '#ffffff'))
+      .attr('stroke-width', (d) => (highlightedCode === d.code ? 1.8 : d.uncertain_placement ? 1.0 : 0.7) / Math.pow(currentK, 0.65))
       .attr('stroke-dasharray', (d) => (d.uncertain_placement ? '2,1.5' : 'none'))
       .style('cursor', 'pointer')
       .on('click', (_, d) => showDetail(d))
@@ -369,7 +535,6 @@ export function initAncientMapModule(
       })
       .on('mouseleave', hideTip);
 
-    // Draw Migration Centroid Arrows (empirical median trajectories)
     arrowLayer.selectAll('*').remove();
     if (showArrows && !selectedCultureId) {
       const activeRoutes = migrationRoutes.filter((r) => cutoff >= r.minYear);
@@ -378,22 +543,24 @@ export function initAncientMapModule(
         const p2 = proj(r.to as [number, number]);
         if (!p1 || !p2) continue;
         const mx = (p1[0] + p2[0]) / 2;
-        const my = (p1[1] + p2[1]) / 2 - 22;
+        const my = (p1[1] + p2[1]) / 2 - 16;
         arrowLayer
           .append('path')
+          .attr('class', 'arrow-halo')
           .attr('d', `M ${p1[0]},${p1[1]} Q ${mx},${my} ${p2[0]},${p2[1]}`)
           .attr('fill', 'none')
           .attr('stroke', '#ffffff')
-          .attr('stroke-width', 4.5)
+          .attr('stroke-width', 4.0 / Math.pow(currentK, 0.72))
           .attr('stroke-opacity', 0.72)
           .style('pointer-events', 'none');
         arrowLayer
           .append('path')
+          .attr('class', 'arrow-line')
           .attr('d', `M ${p1[0]},${p1[1]} Q ${mx},${my} ${p2[0]},${p2[1]}`)
           .attr('fill', 'none')
           .attr('stroke', r.color)
-          .attr('stroke-width', 2.4)
-          .attr('stroke-dasharray', '6,3')
+          .attr('stroke-width', 2.2 / Math.pow(currentK, 0.72))
+          .attr('stroke-dasharray', `${(5.5 / Math.pow(currentK, 0.65)).toFixed(2)},${(2.8 / Math.pow(currentK, 0.65)).toFixed(2)}`)
           .attr('marker-end', `url(#arr-${r.color.replace('#', '')})`)
           .style('cursor', 'pointer')
           .on('mousemove', (ev) => {
@@ -402,16 +569,12 @@ export function initAncientMapModule(
           .on('mouseleave', hideTip);
       }
     }
+    return visible;
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-map-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      currentView = btn.dataset.mapView as MapView;
-      document.querySelectorAll<HTMLButtonElement>('[data-map-view]').forEach((b) =>
-        b.classList.toggle('active', b === btn),
-      );
-      drawBaseMap();
-      updateMap();
+      zoomToRegion(btn.dataset.mapView as MapView);
     });
   });
 
@@ -450,8 +613,9 @@ export function initAncientMapModule(
   uncToggle.addEventListener('change', updateMap);
   arrowsToggle?.addEventListener('change', updateMap);
 
-  drawBaseMap();
+  if (plotted.length > 0) showDetail(plotted[0]);
   updateMap();
+  zoomToRegion('eurasia', false);
 
   return {
     filterByBucket(bucketKey: string | null, sampleCode?: string) {
@@ -461,12 +625,23 @@ export function initAncientMapModule(
       sliderEl.value = sliderEl.max;
       renderLegend();
       renderCultureGrid();
-      updateMap();
+      const shown = updateMap();
       renderGeoTable();
       if (sampleCode) {
-        const match = data.ancient.geocoded.find((a) => a.code === sampleCode);
-        if (match) showDetail(match);
+        const match = sampleByCode.get(sampleCode);
+        if (match) {
+          showDetail(match);
+          const targetK = 3.5;
+          setActiveViewButtons(null);
+          svg
+            .transition()
+            .duration(450)
+            .call(zoom.transform, d3.zoomIdentity.translate(W / 2 - match.px * targetK, H / 2 - match.py * targetK).scale(targetK));
+          return;
+        }
       }
+      if (selectedBucket) autoFrameSamples(shown);
+      else zoomToRegion('eurasia');
     },
     jumpToEra(cutoffYear: number, bucketKey: string | null = null) {
       stopPlay();
@@ -476,8 +651,10 @@ export function initAncientMapModule(
       sliderEl.value = String(clamped);
       renderLegend();
       renderCultureGrid();
-      updateMap();
+      const shown = updateMap();
       renderGeoTable();
+      if (selectedBucket) autoFrameSamples(shown);
+      else zoomToRegion('eurasia');
     },
   };
 }
