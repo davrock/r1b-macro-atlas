@@ -35,25 +35,36 @@
         <span style="color:#94a3b8;">Zoom from humankind down to individual SNP subclades</span>
       </div>
     </nav>
-    <header class="site-header">
+    <header class="site-header editorial-header">
       <div class="container header-inner">
-        <div>
-          <p class="eyebrow">Y-DNA Haplogroup R1b (R-M343) &bull; Live FTDNA Discover Macro Comparative Companion</p>
-          <h1>Macro R1b Phylogeny, Diversification &amp; Ancient DNA Atlas</h1>
+        <div class="header-brand">
+          <p class="eyebrow">Y-DNA Haplogroup R1b (R-M343) &bull; Tier 2 Macro Comparative Companion</p>
+          <h1>Macro R1b Phylogeny &amp; Ancient DNA Atlas</h1>
           <p class="subtitle">
-            An open, aggregate, GDPR-clean comparative guide across all <strong id="hdr-global-testers">302,358</strong>
-            SNP-tested R1b men on FTDNA Discover (<span id="hdr-tree-ver">v2026.11.29</span>) — comparing
-            <strong>R-L21</strong>, <strong>R-U106</strong>, <strong>R-DF27</strong>, <strong>R-U152</strong>,
-            <strong>R-Z2103</strong>, <strong>R-DF19</strong>, <strong>R-S1194</strong>, <strong>R-L238</strong>, and <strong>R-V88</strong>
-            side-by-side.
+            <strong id="hdr-global-testers">302,358</strong> SNP-tested R1b men (Discover <span id="hdr-tree-ver">v2026.11.29</span>) — comparing <strong>R-L21</strong>, <strong>R-U106</strong>, <strong>R-DF27</strong>, <strong>R-U152</strong>, <strong>R-Z2103</strong>, <strong>R-S1194</strong> &amp; <strong>R-V88</strong>.
           </p>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn-secondary" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">&#128279; Copy Share Link</button>
-          <button type="button" class="btn-secondary" id="glossary-toggle-btn">? Plain-English Glossary</button>
-          <a class="btn-secondary" href="./poster.html" target="_blank" rel="noopener">Print / 1-Page Poster</a>
-          <a class="btn-ghost" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
+        <div class="header-right-stack">
+          <div class="header-search-wrap">
+            <label for="atlas-lookup-input" class="sr-only">Find Macro R1b clade or alias</label>
+            <input
+              type="search"
+              id="atlas-lookup-input"
+              class="text-input header-search-input"
+              placeholder="Search R1b SNP or alias (e.g. L21, S116, S21, U152, S1194) — press /"
+            />
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-subtle" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">Share</button>
+            <button type="button" class="btn-subtle" id="glossary-toggle-btn">Glossary</button>
+            <a class="btn-subtle" href="./poster.html" target="_blank" rel="noopener">1-Page Poster</a>
+            <a class="btn-subtle" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">Discover &nearr;</a>
+          </div>
         </div>
+      </div>
+
+      <div class="container">
+        <div id="atlas-lookup-results" class="lookup-results" hidden></div>
       </div>
 
       <div class="container" id="glossary-panel" hidden>
@@ -122,40 +133,28 @@
       </div>
 
       <div class="container">
-        <details class="overview-drawer" id="overview-drawer" open>
+        <details class="overview-drawer" id="overview-drawer">
           <summary class="overview-summary">
             <span>
-              <strong>At a Glance:</strong> How all <strong id="ov-total">302,358</strong> R1b testers divide across the major clades — and what each tab compares
+              <strong>Clade Overview</strong> &middot; How all <strong id="ov-total">302,358</strong> R1b testers divide across the 10 major lineages
             </span>
-            <span class="overview-toggle-hint">Click to collapse / expand</span>
+            <span class="overview-toggle-hint">Expand &darr;</span>
           </summary>
           <div class="overview-body">
-            <div class="lookup-block">
-              <div class="lookup-row">
-                <label for="atlas-lookup-input" class="lookup-label">Find a Macro R1b Clade:</label>
-                <input
-                  type="search"
-                  id="atlas-lookup-input"
-                  class="text-input lookup-input"
-                  placeholder="Type any major R1b SNP (e.g. R-L21, U106, DF27, U152, Z2103, M222, S1194, V88)..."
-                />
-                <div class="lookup-examples" aria-label="Example clade searches">
-                  <span class="muted" style="font-size:0.75rem;">Try:</span>
-                  <button type="button" class="example-chip" data-try="R-L21">R-L21</button>
-                  <button type="button" class="example-chip" data-try="R-U106">R-U106</button>
-                  <button type="button" class="example-chip" data-try="R-DF27">R-DF27</button>
-                  <button type="button" class="example-chip" data-try="R-U152">R-U152</button>
-                  <button type="button" class="example-chip" data-try="R-Z2103">R-Z2103</button>
-                  <button type="button" class="example-chip" data-try="R-S1194">R-S1194</button>
-                </div>
-              </div>
-              <div id="atlas-lookup-results" class="lookup-results" hidden></div>
+            <div class="lookup-examples" aria-label="Example clade searches" style="margin-bottom:0.2rem;">
+              <span class="muted" style="font-size:0.75rem;">Quick lineage path lookup:</span>
+              <button type="button" class="example-chip" data-try="R-L21">R-L21</button>
+              <button type="button" class="example-chip" data-try="R-U106">R-U106</button>
+              <button type="button" class="example-chip" data-try="R-DF27">R-DF27</button>
+              <button type="button" class="example-chip" data-try="R-U152">R-U152</button>
+              <button type="button" class="example-chip" data-try="R-Z2103">R-Z2103</button>
+              <button type="button" class="example-chip" data-try="R-S1194">R-S1194</button>
             </div>
 
             <div class="root-split-block">
               <div class="root-split-head">
                 <span class="mini-kicker">Proportional Share of All Global R1b Testers (Click any segment to inspect its homeland profile)</span>
-                <span class="muted">Hover any KPI card above for methodology notes</span>
+                <span class="muted">Hover any metric above for methodology notes</span>
               </div>
               <div class="root-split-bar" id="overview-root-bar" aria-label="Proportional split across major R1b lineages"></div>
             </div>
@@ -163,34 +162,6 @@
             <div>
               <div class="mini-kicker" style="margin-bottom:0.4rem;">The 10 Major Macro R1b Lineages (Click any card to view its country breakdown)</div>
               <div class="branch-mini-grid" id="overview-branches"></div>
-            </div>
-
-            <div class="guide-grid" aria-label="Quick guide to the five tabs">
-              <button type="button" class="guide-card" data-jump-tab="0">
-                <span class="guide-num">Tab 1 &middot; When</span>
-                <strong>Comparative Waves (LTT)</strong>
-                <span>Overlay L21, U106, DF27, U152 &amp; Z2103 branching timelines</span>
-              </button>
-              <button type="button" class="guide-card" data-jump-tab="1">
-                <span class="guide-num">Tab 2 &middot; Structure</span>
-                <strong>Tree, Starbursts &amp; Bottlenecks</strong>
-                <span>Zoomable R-M343 wheel + R-M269 &amp; Bronze Age polytomies</span>
-              </button>
-              <button type="button" class="guide-card" data-jump-tab="2">
-                <span class="guide-num">Tab 3 &middot; Ancient</span>
-                <strong>Ancient DNA Migration Map</strong>
-                <span>Steppe Yamnaya &rarr; Bell Beaker &rarr; Medieval Eurasia &amp; Africa</span>
-              </button>
-              <button type="button" class="guide-card" data-jump-tab="3">
-                <span class="guide-num">Tab 4 &middot; Homelands</span>
-                <strong>Country Heatmap &amp; Living Men</strong>
-                <span>21-country &times; 10-clade prevalence matrix + Wilson CIs</span>
-              </button>
-              <button type="button" class="guide-card" data-jump-tab="4">
-                <span class="guide-num">Tab 5 &middot; Compare</span>
-                <strong>Head-to-Head &amp; Tools</strong>
-                <span>Compare any two R1b clades + YClade &amp; deep subclade links</span>
-              </button>
             </div>
           </div>
         </details>
@@ -232,27 +203,38 @@
             </div>
             <div class="controls-inline">
               <div class="seg-control" role="group" aria-label="Chart measurement mode">
-                <button type="button" id="ltt-metric-share" class="seg-btn active" title="100% stacked share of new macro branches formed in each century — clearly shows which clades held the momentum">Share of Era Growth (%)</button>
-                <button type="button" id="ltt-metric-splits" class="seg-btn" title="Number of new surviving macro SNP branches formed each century">New Branches / Century</button>
-                <button type="button" id="ltt-metric-rate" class="seg-btn" title="Splits divided by active branches — strips out compounding to show true growth velocity (λ)">Growth Velocity (&lambda;)</button>
+                <button type="button" id="ltt-metric-share" class="seg-btn active" title="100% stacked share of new macro branches formed in each century — clearly shows which clades held the momentum">Share of Growth (%)</button>
+                <button type="button" id="ltt-metric-splits" class="seg-btn" title="Number of new surviving macro SNP branches formed each century">New Branches</button>
+                <button type="button" id="ltt-metric-rate" class="seg-btn" title="Splits divided by active branches — strips out compounding to show true growth velocity (λ)">Velocity (&lambda;)</button>
               </div>
-              <div class="seg-control" role="group" aria-label="Curve smoothing level">
-                <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
-                <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses (100-yr)</button>
-                <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
-              </div>
-              <label class="toggle-chip">
-                <input type="checkbox" id="ltt-show-raw" checked />
-                <span>Grey century bars</span>
+              <label class="toggle-chip" title="Overlay public NOAA/NGRIP paleoclimate & historical shock horizons (4.2 ka drought, LBA collapse, 536 CE LALIA)">
+                <input type="checkbox" id="ltt-show-climate" checked />
+                <span>Paleoclimate horizons</span>
               </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="ltt-show-ancient" checked />
-                <span>Ancient DNA rail</span>
-              </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="ltt-cap-800" checked />
-                <span>Focus 5000 BCE &rarr; 800 CE</span>
-              </label>
+              <details class="options-disclosure">
+                <summary>Display options</summary>
+                <div class="options-menu">
+                  <div class="options-group-label">Smoothing</div>
+                  <div class="seg-control seg-vertical" role="group" aria-label="Curve smoothing level">
+                    <button type="button" id="ltt-smooth-ci" class="seg-btn active">Smoothed (68% CI)</button>
+                    <button type="button" id="ltt-smooth-light" class="seg-btn">Sharper Pulses (100-yr)</button>
+                    <button type="button" id="ltt-smooth-raw" class="seg-btn">Exact Counts</button>
+                  </div>
+                  <div class="options-group-label">Chart layers</div>
+                  <label class="toggle-row toggle-chip-wrap">
+                    <input type="checkbox" id="ltt-show-raw" checked />
+                    <span>Grey century bars</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="ltt-show-ancient" checked />
+                    <span>Ancient DNA rail</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="ltt-cap-800" checked />
+                    <span>Focus 5000 BCE &rarr; 800 CE</span>
+                  </label>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -384,19 +366,23 @@
               </p>
             </div>
             <div class="controls-inline">
-              <div class="seg-control" role="group" aria-label="Map region zoom">
-                <button type="button" class="seg-btn active" data-map-view="eurasia">Europe &amp; Steppe</button>
-                <button type="button" class="seg-btn" data-map-view="west-europe">Western Europe</button>
-                <button type="button" class="seg-btn" data-map-view="old-world">Full Old World</button>
-              </div>
-              <label class="toggle-chip">
-                <input type="checkbox" id="anc-show-arrows" checked />
-                <span>Migration centroid vectors</span>
+              <label class="toggle-chip" title="Shade countries by modern normalized R1b prevalence behind the ancient burial dots">
+                <input type="checkbox" id="anc-show-modern" />
+                <span>Overlay modern hotspots</span>
               </label>
-              <label class="toggle-chip">
-                <input type="checkbox" id="anc-show-uncertain" checked />
-                <span>Show basal/uncertain calls</span>
-              </label>
+              <details class="options-disclosure">
+                <summary>Map layers</summary>
+                <div class="options-menu">
+                  <label class="toggle-row">
+                    <input type="checkbox" id="anc-show-arrows" checked />
+                    <span>Migration centroid vectors</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="anc-show-uncertain" checked />
+                    <span>Show basal/uncertain calls</span>
+                  </label>
+                </div>
+              </details>
             </div>
           </div>
 
