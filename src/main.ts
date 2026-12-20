@@ -507,6 +507,14 @@ boot().catch((err) => {
   console.error(err);
   const main = document.querySelector('main');
   if (main) {
-    main.innerHTML = `<div class="card"><h2>Unable to load Macro R1b Atlas data</h2><p class="muted">${String(err)}</p></div>`;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Unable to load Macro R1b Atlas data';
+    const message = document.createElement('p');
+    message.className = 'muted';
+    message.textContent = String(err);
+    card.append(heading, message);
+    main.replaceChildren(card);
   }
 });
