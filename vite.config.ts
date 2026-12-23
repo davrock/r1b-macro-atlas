@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import { splitData } from './scripts/split_data';
 
 export default defineConfig({
   base: './',
+  plugins: [splitData('r1b-macro-atlas', ['ancient'])],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

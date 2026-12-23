@@ -184,11 +184,13 @@ export function initLttModule(
       };
     }).sort((a, b) => b.raw - a.raw || b.sm - a.sm);
 
-    const eraAncientCount = data.ancient.geocoded.filter(
-      (a) => a.year_mean !== null && a.year_mean >= act.start && a.year_mean <= act.end,
-    ).length;
 
-    return { act, totalRaw, ranks, eraAncientCount };
+    return { act, totalRaw, ranks,
+      // Read live: burials arrive after the first render.
+      get eraAncientCount() {
+        return data.ancient.geocoded.filter((a) => a.year_mean !== null && a.year_mean >= act.start && a.year_mean <= act.end).length;
+      },
+    };
   });
 
   function stopStoryPlay() {
@@ -602,7 +604,7 @@ export function initLttModule(
   function renderShareChart(bins: number[], n: number, showAnc: boolean) {
     const container = document.getElementById('ltt-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 920, 620);
+    const W = Math.max(container.clientWidth || 920, 280);
     const H = 395;
     const m = { top: 44, right: 24, bottom: 44, left: 56 };
 
@@ -901,7 +903,7 @@ export function initLttModule(
       .call(
         d3
           .axisBottom(x)
-          .ticks(10)
+          .ticks(W < 520 ? 4 : W < 900 ? 6 : 10)
           .tickFormat((d) => fmtYear(Number(d))),
       )
       .selectAll('text')
@@ -936,7 +938,7 @@ export function initLttModule(
   function renderLineChart(bins: number[], n: number, showRaw: boolean, showAnc: boolean) {
     const container = document.getElementById('ltt-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 920, 620);
+    const W = Math.max(container.clientWidth || 920, 280);
     const H = 395;
     const m = { top: 44, right: 24, bottom: 44, left: 58 };
 
@@ -1084,7 +1086,7 @@ export function initLttModule(
       .call(
         d3
           .axisBottom(x)
-          .ticks(10)
+          .ticks(W < 520 ? 4 : W < 900 ? 6 : 10)
           .tickFormat((d) => fmtYear(Number(d))),
       )
       .selectAll('text')
@@ -1119,7 +1121,7 @@ export function initLttModule(
   function renderCumChart(bins: number[], n: number) {
     const container = document.getElementById('ltt-cum-chart')!;
     container.innerHTML = '';
-    const W = Math.max(container.clientWidth || 500, 340);
+    const W = Math.max(container.clientWidth || 500, 280);
     const H = 260;
     const m = { top: 18, right: 20, bottom: 34, left: 48 };
 
@@ -1170,7 +1172,7 @@ export function initLttModule(
       .call(
         d3
           .axisBottom(x)
-          .ticks(6)
+          .ticks(W < 420 ? 4 : 6)
           .tickFormat((d) => fmtYear(Number(d))),
       )
       .selectAll('text')
@@ -1195,5 +1197,11 @@ export function initLttModule(
   updateHeaders();
   render();
 
-  return { rerender: render };
+  return {
+    rerender: render,
+    refreshAncient() {
+      renderStoryBoard();
+      render();
+    },
+  };
 }
