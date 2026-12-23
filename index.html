@@ -16,21 +16,25 @@
     <meta property="og:title" content="Macro R1b Phylogeny, Diversification &amp; Ancient DNA Atlas (R-M343)" />
     <meta property="og:description" content="Compare R-L21, R-U106, R-DF27, R-U152, R-Z2103, R-DF19, R-S1194, R-L238 &amp; R-V88 across 302,358 testers and 1,700 geocoded ancient R1b genomes." />
     <meta property="og:url" content="https://davrock.github.io/r1b-macro-atlas/" />
+    <meta property="og:image" content="https://davrock.github.io/r1b-macro-atlas/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image" content="https://davrock.github.io/r1b-macro-atlas/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Macro R1b Phylogeny &amp; Ancient DNA Atlas (R-M343)" />
     <meta name="twitter:description" content="Interactive comparative atlas of all major R1b lineages, ancient DNA migrations, and testing-bias-adjusted European homelands." />
     <link rel="stylesheet" href="./src/styles.css" />
+    <link rel="stylesheet" href="./src/suite.css" />
   </head>
   <body>
     <nav class="tier-bar" aria-label="Y-DNA Atlas Suite navigation">
       <div class="tier-bar-inner">
         <div class="tier-crumbs">
-          <span style="font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-right:0.3rem;">Y-DNA Atlas Suite:</span>
-          <a class="tier-link" href="https://davrock.github.io/ydna-world-atlas/">Tier 1 &middot; World Y-DNA (A-PR2921)</a>
-          <span class="tier-sep">&rsaquo;</span>
-          <span class="tier-current">Tier 2 &middot; Macro R1b (R-M343)</span>
-          <span class="tier-sep">&rsaquo;</span>
-          <a class="tier-link" href="https://davrock.github.io/r-s1194-atlas/">Tier 3 &middot; Deep R-S1194</a>
+          <span class="suite-label">Y-DNA Atlases</span>
+          <a class="tier-link" href="https://davrock.github.io/ydna-world-atlas/">World</a>
+          <span class="tier-current" aria-current="page">R1b</span>
+          <a class="tier-link" href="https://davrock.github.io/ireland-ydna-atlas/">Ireland</a>
+          <a class="tier-link" href="https://davrock.github.io/r-s1194-atlas/">R-S1194</a>
         </div>
         <span style="color:#94a3b8;">Zoom from humankind down to individual SNP subclades</span>
       </div>
@@ -45,15 +49,6 @@
           </p>
         </div>
         <div class="header-right-stack">
-          <div class="header-search-wrap">
-            <label for="atlas-lookup-input" class="sr-only">Find Macro R1b clade or alias</label>
-            <input
-              type="search"
-              id="atlas-lookup-input"
-              class="text-input header-search-input"
-              placeholder="Search R1b SNP or alias (e.g. L21, S116, S21, U152, S1194) — press /"
-            />
-          </div>
           <div class="header-actions">
             <button type="button" class="btn-subtle" id="theme-toggle-btn" title="Switch to Soft Dusk low-glare reading theme">&#9680; Dusk</button>
             <button type="button" class="btn-subtle" id="share-view-btn" title="Copy a direct link to the current tab &amp; clade">Share</button>
@@ -61,6 +56,19 @@
             <a class="btn-subtle" href="./poster.html" target="_blank" rel="noopener">1-Page Poster</a>
             <a class="btn-subtle" href="https://discover.familytreedna.com/y-dna/R-M343/story" target="_blank" rel="noopener">Discover &nearr;</a>
           </div>
+        </div>
+      </div>
+
+      <div class="container suite-hero" role="search">
+        <label for="atlas-lookup-input">What does your haplogroup mean? Enter your SNP</label>
+        <input type="search" id="atlas-lookup-input" placeholder="R-M222, U106, S116&hellip;" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" />
+        <div class="suite-tries"><span>Try</span>
+          <button type="button" class="example-chip" data-try="R-L21">R-L21</button>
+          <button type="button" class="example-chip" data-try="R-U106">R-U106</button>
+          <button type="button" class="example-chip" data-try="R-M222">R-M222</button>
+          <button type="button" class="example-chip" data-try="R-DF27">R-DF27</button>
+          <button type="button" class="example-chip" data-try="R-U152">R-U152</button>
+          <button type="button" class="example-chip" id="surprise-btn">Surprise me</button>
         </div>
       </div>
 
@@ -142,15 +150,6 @@
             <span class="overview-toggle-hint">Expand &darr;</span>
           </summary>
           <div class="overview-body">
-            <div class="lookup-examples" aria-label="Example clade searches" style="margin-bottom:0.2rem;">
-              <span class="muted" style="font-size:0.75rem;">Quick lineage path lookup:</span>
-              <button type="button" class="example-chip" data-try="R-L21">R-L21</button>
-              <button type="button" class="example-chip" data-try="R-U106">R-U106</button>
-              <button type="button" class="example-chip" data-try="R-DF27">R-DF27</button>
-              <button type="button" class="example-chip" data-try="R-U152">R-U152</button>
-              <button type="button" class="example-chip" data-try="R-Z2103">R-Z2103</button>
-              <button type="button" class="example-chip" data-try="R-S1194">R-S1194</button>
-            </div>
 
             <div class="root-split-block">
               <div class="root-split-head">
@@ -436,7 +435,7 @@
               <div class="card">
                 <h3>Map Reading Tips</h3>
                 <ul class="insight-list" style="font-size:0.82rem;">
-                  <li><strong>Scroll to zoom &amp; drag to pan</strong> anywhere across Eurasia &amp; Africa, or click any clade pill (e.g. <code>R-V88</code>, <code>R-M73</code>, <code>R-Z2103</code>, <code>R-L21</code>) to auto-frame its burials.</li>
+                  <li><strong>Scroll to zoom and drag to pan</strong> (two fingers on a phone) anywhere across Eurasia &amp; Africa, or click any clade pill (e.g. <code>R-V88</code>, <code>R-M73</code>, <code>R-Z2103</code>, <code>R-L21</code>) to auto-frame its burials.</li>
                   <li><strong>Click any row in the catalog</strong> below to highlight and zoom straight to that burial’s dig site.</li>
                   <li><strong>Dashed outline dots</strong> indicate low-coverage or basal Discover placements where deeper downstream SNPs were not covered.</li>
                 </ul>
@@ -691,6 +690,8 @@
           Zero living-person PII (EU GDPR-clean). Any removal or modification request from FamilyTreeDNA will be honored immediately.
         </p>
         <div class="footer-right">
+          <a href="https://davrock.github.io/ireland-ydna-atlas/">Ireland Y-DNA</a>
+          <span>&middot;</span>
           <a href="https://davrock.github.io/ydna-world-atlas/">Tier 1 · World Y-DNA</a>
           <span>&middot;</span>
           <a href="https://davrock.github.io/r-s1194-atlas/">Tier 3 · Deep R-S1194</a>

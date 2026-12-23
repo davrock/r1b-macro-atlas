@@ -83,8 +83,10 @@ export function initAncientMapModule(
   }
 
   // Natural Earth projection fitted to Full Old World + North Atlantic (so all presets share 1 smooth zoomable globe)
-  const W = 800;
-  const H = 470;
+  // Phones get a smaller canvas so dots and labels stay readable instead of shrinking with the map.
+  const phone = window.innerWidth <= 720;
+  const W = phone ? 440 : 800;
+  const H = phone ? 380 : 470;
   const fitGeo = {
     type: 'Feature' as const,
     geometry: {
@@ -423,7 +425,7 @@ export function initAncientMapModule(
           : currentView === 'old-world'
             ? 'Full Old World'
             : 'Custom zoom';
-    hintEl.textContent = `Scroll to zoom · Drag to pan · ${viewLabel} (${currentK.toFixed(1)}×)`;
+    hintEl.textContent = `${phone ? 'Two fingers to zoom and move' : 'Scroll to zoom · Drag to pan'} · ${viewLabel} (${currentK.toFixed(1)}×)`;
   }
 
   function dotRadius(d: PlottedSample, cutoff: number): number {
@@ -451,6 +453,8 @@ export function initAncientMapModule(
 
   const zoom = d3
     .zoom<SVGSVGElement, unknown>()
+    // One finger scrolls the page; two fingers (or the buttons) move the map.
+    .filter((ev) => (ev.type.startsWith('touch') ? ev.touches.length > 1 : (!ev.ctrlKey || ev.type === 'wheel') && !ev.button))
     .scaleExtent([0.85, 14])
     .translateExtent([
       [-120, -80],

@@ -87,9 +87,8 @@ export function initGeoExplorerModule(
             const ratio = v && v > 0 ? Math.min(1, v / mx) : 0;
             const bg =
               ratio > 0
-                ? d3.color(col.color)?.copy({ opacity: 0.06 + ratio * 0.54 }).formatRgb() ?? 'transparent'
+                ? d3.color(col.color)?.copy({ opacity: 0.06 + ratio * 0.38 }).formatRgb() ?? 'transparent'
                 : 'transparent';
-            const fg = ratio > 0.68 ? '#ffffff' : 'var(--ink)';
             const txt =
               v === null || v === undefined
                 ? '—'
@@ -100,7 +99,7 @@ export function initGeoExplorerModule(
                     : v > 0
                       ? `${v.toFixed(2)}%`
                       : '0%';
-            return `<td data-country="${country}" data-clade="${col.clade}" style="background:${bg};color:${fg};font-weight:${ratio > 0.45 ? 700 : 500};">${txt}</td>`;
+            return `<td data-country="${country}" data-clade="${col.clade}" style="background:${bg};color:var(--ink);font-weight:${ratio > 0.45 ? 700 : 500};">${txt}</td>`;
           })
           .join('');
         return `<tr><th>${country}</th>${tds}</tr>`;
@@ -204,7 +203,7 @@ export function initGeoExplorerModule(
     }
 
     const showWhiskers = mode === 'prev' || mode === 'pop';
-    const W = Math.max(container.clientWidth || 540, 340);
+    const W = Math.max(container.clientWidth || 540, 280);
     const rowH = 26;
     const m = { top: showWhiskers ? 24 : 10, right: 126, bottom: 32, left: 126 };
     const H = Math.max(rows.length * rowH + m.top + m.bottom, 220);
@@ -427,7 +426,7 @@ export function initGeoExplorerModule(
       }))
       .sort((a, b) => b.menPct - a.menPct);
 
-    const W = Math.max(container.clientWidth || 720, 420);
+    const W = Math.max(container.clientWidth || 720, 280);
     const rowH = 38;
     const m = { top: 28, right: 175, bottom: 32, left: 72 };
     const H = rows.length * rowH + m.top + m.bottom;
