@@ -184,7 +184,7 @@ def main():
                 ("tab-phylo", "02_phylo_desktop.png", "document.querySelectorAll('#phylo-sunburst svg path').length > 20", "panel-phylo"),
                 ("tab-ancient", "03_ancient_desktop.png", "document.querySelectorAll('#anc-map svg circle').length > 50", "panel-ancient"),
                 ("tab-geo", "04_geo_desktop.png", "document.querySelectorAll('#r1b-heatmap-wrap td').length > 100", "panel-geo"),
-                ("tab-compare", "05_compare_desktop.png", "document.querySelectorAll('#cmp-output .compare-col').length === 2", "panel-compare"),
+                ("tab-compare", "05_compare_desktop.png", "document.querySelectorAll('#mrca-output .mrca-clade-card').length === 2", "panel-compare"),
             ]
 
             for tab_id, fname, check_expr, panel_id in tabs:

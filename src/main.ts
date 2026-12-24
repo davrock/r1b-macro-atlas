@@ -2,7 +2,7 @@ import type { AtlasData, LookupClade, MajorClade } from './types';
 import { fmtYear, initLttModule } from './charts/ltt';
 import { initPhyloExplorerModule } from './charts/phyloExplorer';
 import { initGeoExplorerModule } from './charts/geoExplorer';
-import { initCladeCompareModule } from './charts/cladeCompare';
+import { initMrcaCalculator } from './utils/mrcaCompare';
 import {
   enableHistory,
   mountCiteButton,
@@ -306,7 +306,16 @@ async function boot() {
   });
   const phylo = initPhyloExplorerModule(data, showTip, hideTip);
   const geo = initGeoExplorerModule(data, showTip, hideTip);
-  initCladeCompareModule(data);
+
+  const phyloByClade = new Map(data.phylogeny.nodes.map((n) => [n.clade, n]));
+  const majorByClade = new Map(data.major_clades.map((c) => [c.clade, c]));
+  const featuredForPath = (path: string[]): MajorClade => {
+    for (let i = path.length - 1; i >= 0; i--) {
+      const f = majorByClade.get(path[i]);
+      if (f) return f;
+    }
+    return majorByClade.get('R-M343')!;
+  };
 
   const tabNames = ['ltt', 'phylo', 'ancient', 'geo', 'compare'];
   let activeTabName = 'ltt';
@@ -314,17 +323,23 @@ async function boot() {
 
   const scrollToPanel = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+  const lookupPaths = new Map(data.lookup.clades.map((c) => [c.clade, orientRootFirst(c.ancestors, c.clade)]));
+  const pathOf = (clade: string | null) => (clade ? (lookupPaths.get(clade) ?? []) : []);
+
+  let mrcaCtrl: ReturnType<typeof initMrcaCalculator> | null = null;
   const tabs = setupTabs((panelId) => {
     activeTabName = panelId.replace('panel-', '');
-    syncUrlState(activeTabName, activeClade);
+    if (activeTabName === 'compare' && mrcaCtrl) {
+      const pair = mrcaCtrl.getPair();
+      syncUrlState('compare', null, pair);
+    } else {
+      syncUrlState(activeTabName, activeClade);
+    }
     setSuiteClade(activeClade, pathOf(activeClade));
     if (panelId === 'panel-ltt') ltt.rerender();
     else if (panelId === 'panel-phylo') phylo.rerender();
     else if (panelId === 'panel-geo') geo.rerender();
   });
-
-  const lookupPaths = new Map(data.lookup.clades.map((c) => [c.clade, orientRootFirst(c.ancestors, c.clade)]));
-  const pathOf = (clade: string | null) => (clade ? (lookupPaths.get(clade) ?? []) : []);
 
   const showClade = (tab: string, clade: string | null, sampleCode?: string) => {
     if (tab === 'phylo' && clade) phylo.zoomToClade(clade);
@@ -338,6 +353,54 @@ async function boot() {
     scrollToPanel(`panel-${tab}`);
   };
 
+  mrcaCtrl = initMrcaCalculator({
+    atlasId: 'r1b',
+    rootClade: 'R-M343',
+    testersLabel: 'Men tested (FTDNA)',
+    defaultA: 'R-U106',
+    defaultB: 'R-L21',
+    refYear: Number(data.meta.generated_at_utc.slice(0, 4)) || 2026,
+    presets: [
+      { a: 'R-U106', b: 'R-L21', label: 'U106 vs L21' },
+      { a: 'S116', b: 'M529', label: 'S116 + M529 (P312 vs L21)' },
+      { a: 'R-DF27', b: 'R-U152', label: 'DF27 vs U152' },
+      { a: 'R-Z2103', b: 'R-L51', label: 'Z2103 vs L51' },
+      { a: 'R-DF19', b: 'R-S1194', label: 'DF19 vs S1194' },
+      { a: 'R-V88', b: 'R-M73', label: 'V88 vs M73' },
+    ],
+    getClades: () =>
+      data.lookup.clades.map((c) => {
+        const pn = phyloByClade.get(c.clade);
+        const mc = majorByClade.get(c.clade);
+        return {
+          clade: c.clade,
+          label: mc && mc.label !== c.clade ? mc.label : undefined,
+          testers: c.testers,
+          tmrcaMean: c.tmrca_mean,
+          formedMean: c.formed_mean,
+          color: pn?.color || mc?.color,
+          ancestors: c.ancestors,
+          discoverUrl: pn?.discover_url,
+        };
+      }),
+    getBurials: () => [...data.ancient.geocoded, ...data.ancient.pending_coords],
+    getCountriesForPath: (path, clade) => {
+      const f = featuredForPath(path);
+      return {
+        ofClade: f.clade,
+        isInherited: f.clade !== clade,
+        rows: f.countries.map((r) => ({
+          country: r.country,
+          count: r.count,
+          prevalencePct: r.prevalence_pct,
+          isDiaspora: r.is_diaspora,
+        })),
+      };
+    },
+    onOpenClade: (clade) => jump('phylo', clade),
+    onOpenBurial: (code) => jump('ancient', null, code),
+  });
+
   const ancientReady: Promise<AncientModule | null> = Promise.all([restPromise, mapPromise])
     .then(([rest, mod]) => {
       data.ancient = rest.ancient;
@@ -345,6 +408,7 @@ async function boot() {
       ltt.refreshAncient();
       if (activeTabName === 'phylo') phylo.rerender();
       search.refresh();
+      mrcaCtrl?.refresh();
       document.body.dataset.ancientReady = 'true';
       return ancient;
     })
@@ -369,7 +433,8 @@ async function boot() {
   wireKeyboardShortcuts();
 
   const applyUrl = (st: UrlState) => {
-    const tabIdx = st.tab ? tabNames.indexOf(st.tab) : -1;
+    const effectiveTab = st.tab || (st.a || st.b ? 'compare' : null);
+    const tabIdx = effectiveTab ? tabNames.indexOf(effectiveTab) : -1;
     if (tabIdx < 0 && st.clade) {
       // A link to a clade with no tab opens its card.
       search.open(st.clade, st.via);
@@ -377,12 +442,16 @@ async function boot() {
       return;
     }
     search.close();
+    if (effectiveTab === 'compare' && (st.a || st.b) && mrcaCtrl) {
+      const cur = mrcaCtrl.getPair();
+      mrcaCtrl.setPair(st.a || cur.a, st.b || cur.b, false);
+    }
     activeClade = st.clade;
     tabs.activate(Math.max(0, tabIdx));
-    if (tabIdx >= 0 && st.clade) showClade(st.tab!, st.clade);
+    if (tabIdx >= 0 && st.clade) showClade(effectiveTab!, st.clade);
   };
   const initialUrl = readUrlState();
-  if (initialUrl.tab || initialUrl.clade) applyUrl(initialUrl);
+  if (initialUrl.tab || initialUrl.clade || initialUrl.a || initialUrl.b) applyUrl(initialUrl);
   enableHistory(applyUrl);
 
   let resizeTimer: number | null = null;
