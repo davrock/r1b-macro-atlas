@@ -1,6 +1,6 @@
 import * as d3 from 'd3';
 import { feature } from 'topojson-client';
-import countriesAtlas from 'world-atlas/countries-50m.json';
+import countriesUrl from 'world-atlas/countries-50m.json?url';
 import type { AtlasData, MajorClade } from './types';
 import { fmtYear } from './charts/ltt';
 import { fmtMen } from './charts/geoExplorer';
@@ -107,7 +107,7 @@ function drawRibbon(data: AtlasData) {
     .attr('font-size', 10);
 }
 
-function drawMap(data: AtlasData) {
+function drawMap(data: AtlasData, countriesAtlas: unknown) {
   const legendEl = document.getElementById('p-map-legend')!;
   legendEl.innerHTML = data.ancient.buckets
     .slice(0, 9)
@@ -273,7 +273,10 @@ function drawBias(data: AtlasData) {
 }
 
 async function boot() {
-  const data = (await (await fetch('./data/r1b-macro-atlas.json')).json()) as AtlasData;
+  const [dataRes, topoRes] = await Promise.all([fetch('./data/r1b-macro-atlas.json'), fetch(countriesUrl)]);
+  if (!dataRes.ok) throw new Error(`Failed to load atlas data: HTTP ${dataRes.status}`);
+  if (!topoRes.ok) throw new Error(`Failed to load world map geometry: HTTP ${topoRes.status}`);
+  const [data, countriesAtlas] = (await Promise.all([dataRes.json(), topoRes.json()])) as [AtlasData, unknown];
   document.getElementById('p-ver')!.textContent = `v${data.meta.discover_tree_version}`;
   document.getElementById('p-kpi-tot')!.textContent = data.meta.global_r1b_testers.toLocaleString();
   document.getElementById('p-kpi-clades')!.textContent = String(data.meta.discover_clades_loaded);
@@ -281,7 +284,7 @@ async function boot() {
   document.getElementById('p-ftr-date')!.textContent = `Discover v${data.meta.discover_tree_version} · ${data.meta.generated_at_utc.slice(0, 10)}`;
 
   drawRibbon(data);
-  drawMap(data);
+  drawMap(data, countriesAtlas);
   drawHeatmap(data);
   drawBias(data);
   document.body.dataset.posterReady = 'true';

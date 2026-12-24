@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://davrock.github.io/r1b-macro-atlas/sitemap.xml
