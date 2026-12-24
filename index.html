@@ -182,7 +182,7 @@
             4. Countries &amp; Heatmap
           </button>
           <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">
-            5. Clade Comparator &amp; Tools
+            5. MRCA &amp; Compare
           </button>
         </div>
       </div>
@@ -565,41 +565,21 @@
         </div>
       </section>
 
-      <!-- TAB 5: CLADE COMPARATOR & COMPANION TOOLS -->
+      <!-- TAB 5: TWO-CLADE MRCA & DIVERGENCE CALCULATOR -->
       <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
         <div class="panel-inner">
           <div class="section-head">
             <div>
-              <h2>Head-to-Head Clade Comparator &amp; Ecosystem Tools</h2>
+              <h2>Two-Clade MRCA &amp; Divergence Calculator</h2>
               <p class="lead">
-                Compare any two Macro R1b clades side-by-side — TMRCA, bottleneck span, global tester base, estimated
-                Old-World living male carriers, and top geographic homelands.
+                Enter any two R1b SNPs or aliases (e.g. <code>S116</code> + <code>M529</code>, <code>R-U106</code> + <code>R-L21</code>)
+                across all 919 R1b branches to compute their deepest shared ancestor, divergence date, parallel lineage paths,
+                shared ancient DNA burials, and side-by-side country prevalence.
               </p>
-            </div>
-            <div class="lookup-examples">
-              <span class="muted" style="font-size:0.75rem;">Classic matchups:</span>
-              <button type="button" class="example-chip" data-cmp-pair="R-U106|R-L21">U106 vs L21</button>
-              <button type="button" class="example-chip" data-cmp-pair="R-DF27|R-U152">DF27 vs U152</button>
-              <button type="button" class="example-chip" data-cmp-pair="R-Z2103|R-L51">Z2103 vs L51</button>
-              <button type="button" class="example-chip" data-cmp-pair="R-DF19|R-S1194">DF19 vs S1194</button>
-              <button type="button" class="example-chip" data-cmp-pair="R-V88|R-M73">V88 vs M73</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="compare-pickers">
-              <div>
-                <label for="cmp-select-a" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Clade A</label>
-                <select id="cmp-select-a" class="select-input" style="width:100%;"></select>
-              </div>
-              <div class="compare-vs">vs.</div>
-              <div>
-                <label for="cmp-select-b" class="lookup-label" style="display:block;margin-bottom:0.3rem;">Clade B</label>
-                <select id="cmp-select-b" class="select-input" style="width:100%;"></select>
-              </div>
-            </div>
-            <div id="cmp-output"></div>
-          </div>
+          <div id="mrca-root"></div>
 
           <div class="card">
             <h3>FTDNA R1b Subclade Group Project Directory</h3>
