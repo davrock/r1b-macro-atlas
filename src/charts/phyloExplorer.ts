@@ -33,9 +33,11 @@ export function initPhyloExplorerModule(
   data: AtlasData,
   showTip: (ev: MouseEvent, html: string) => void,
   hideTip: () => void,
+  onCompare?: (clade: string) => void,
 ) {
   const nodes = data.phylogeny.nodes;
   const nodeMap = new Map<string, PhyloNode>(nodes.map((n) => [n.clade, n]));
+  const lookupSet = new Set(data.lookup.clades.map((c) => c.clade));
 
   const directChildrenSum = new Map<string, number>();
   const loadedChildrenCount = new Map<string, number>();
@@ -151,6 +153,8 @@ export function initPhyloExplorerModule(
       <div style="margin-top:0.65rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
         ${n.parent ? `<button type="button" id="phylo-zoom-parent" class="btn-secondary">&uarr; Zoom Out to ${n.parent}</button>` : ''}
         ${n.clade !== 'R-M343' ? '<button type="button" id="phylo-zoom-root" class="btn-ghost">Reset to R-M343</button>' : ''}
+        ${lookupSet.has(n.clade) ? `<a class="btn-secondary" href="./clade/${encodeURIComponent(n.clade)}/">Clade page</a>` : ''}
+        ${onCompare ? '<button type="button" id="phylo-compare-btn" class="btn-ghost">Compare MRCA</button>' : ''}
         ${n.clade === 'R-S1194' ? '<a class="btn-primary" href="https://davrock.github.io/r-s1194-atlas/" target="_blank" rel="noopener">Open Deep R-S1194 Atlas &nearr;</a>' : ''}
         <a class="btn-ghost" href="${n.discover_url}" target="_blank" rel="noopener">FTDNA Discover &nearr;</a>
       </div>
@@ -160,6 +164,7 @@ export function initPhyloExplorerModule(
       if (n.parent) zoomToClade(n.parent);
     });
     document.getElementById('phylo-zoom-root')?.addEventListener('click', () => zoomToClade('R-M343'));
+    document.getElementById('phylo-compare-btn')?.addEventListener('click', () => onCompare?.(n.clade));
   }
 
   function renderBreadcrumb() {
