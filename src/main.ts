@@ -3,6 +3,7 @@ import { fmtYear, initLttModule } from './charts/ltt';
 import { initPhyloExplorerModule } from './charts/phyloExplorer';
 import { initGeoExplorerModule } from './charts/geoExplorer';
 import { initMrcaCalculator } from './utils/mrcaCompare';
+import { downloadCsv, downloadJson, exportSvgWithCitation, mountResearchExportBar } from './utils/researchExport';
 import {
   enableHistory,
   mountCiteButton,
@@ -496,6 +497,66 @@ async function boot() {
   mountCiteButton(
     `Macro R1b Phylogeny, Diversification & Ancient DNA Atlas (R-M343). Aggregate visualization of FTDNA Discover v${data.meta.discover_tree_version} (snapshot ${data.meta.generated_at_utc.slice(0, 10)}) and published ancient genomes. https://davrock.github.io/r1b-macro-atlas/`,
   );
+
+  const snapDay = data.meta.generated_at_utc.slice(0, 10);
+  const expCaption = `Macro R1b Atlas · FTDNA Discover v${data.meta.discover_tree_version} (${snapDay}) · https://davrock.github.io/r1b-macro-atlas/ · Zero PII`;
+  const provMeta = (scope: string) => ({
+    atlas: 'r1b-macro-atlas',
+    discoverVersion: data.meta.discover_tree_version,
+    snapshotDate: snapDay,
+    url: 'https://davrock.github.io/r1b-macro-atlas/',
+    scope,
+  });
+  mountResearchExportBar(document.getElementById('ltt-chart'), 'export-bar-ltt', [
+    { label: 'Download SVG', run: () => exportSvgWithCitation(document.querySelector('#ltt-chart svg'), 'r1b-ltt-timeline', 'svg', expCaption) },
+    { label: 'Download PNG', run: () => exportSvgWithCitation(document.querySelector('#ltt-chart svg'), 'r1b-ltt-timeline', 'png', expCaption) },
+    {
+      label: 'Export LTT CSV',
+      run: () => {
+        const seriesList = Object.values(data.ltt.series);
+        const rows = data.ltt.bins.flatMap((yr, i) =>
+          seriesList.map((s) => [yr, s.key, s.label, s.raw_per_century[i] ?? 0, s.ci_smoothed_per_century[i] ?? 0, s.cumulative_clades[i] ?? 0]),
+        );
+        downloadCsv('r1b-ltt-series.csv', ['year', 'series_key', 'label', 'raw_splits', 'smoothed_68ci', 'cumulative_clades'], rows, 'Exported r1b-ltt-series.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('phylo-sunburst'), 'export-bar-phylo', [
+    { label: 'Download SVG', run: () => exportSvgWithCitation(document.querySelector('#phylo-sunburst svg'), 'r1b-phylogeny-sunburst', 'svg', expCaption) },
+    { label: 'Download PNG', run: () => exportSvgWithCitation(document.querySelector('#phylo-sunburst svg'), 'r1b-phylogeny-sunburst', 'png', expCaption) },
+    {
+      label: 'Export Clades CSV',
+      run: () => {
+        const rows = data.phylogeny.nodes.map((n) => [n.clade, n.parent ?? '', n.major_clade, n.depth, n.testers, n.formed_mean ?? '', n.tmrca_mean ?? '', n.bottleneck_yrs ?? '', n.variants_count, n.child_count]);
+        downloadCsv('r1b-clades-aggregate.csv', ['clade', 'parent', 'major_clade', 'depth', 'testers', 'formed_mean', 'tmrca_mean', 'bottleneck_yrs', 'variants_count', 'child_count'], rows, 'Exported r1b-clades-aggregate.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('anc-map'), 'export-bar-ancient', [
+    { label: 'Map SVG', run: () => exportSvgWithCitation(document.querySelector('#anc-map svg'), 'r1b-ancient-dna-map', 'svg', expCaption) },
+    { label: 'Map PNG', run: () => exportSvgWithCitation(document.querySelector('#anc-map svg'), 'r1b-ancient-dna-map', 'png', expCaption) },
+    {
+      label: 'Export Ancient DNA CSV',
+      run: () => {
+        const all = [...data.ancient.geocoded, ...data.ancient.pending_coords];
+        const rows = all.map((a) => [a.code, a.name, a.haplogroup, a.major_clade, a.year_mean ?? '', a.country ?? '', a.site ?? '', a.culture ?? '', a.lat ?? '', a.lon ?? '', a.mtdna ?? '', a.date_method ?? '', a.c14_date ?? '', a.cov ?? '', a.doi ?? '']);
+        downloadCsv('r1b-ancient-dna.csv', ['code', 'name', 'haplogroup', 'major_clade', 'year_mean', 'country', 'site', 'culture', 'lat', 'lon', 'mtdna', 'date_method', 'c14_date', 'cov', 'doi'], rows, 'Exported r1b-ancient-dna.csv');
+      },
+    },
+  ]);
+  mountResearchExportBar(document.getElementById('r1b-heatmap-wrap'), 'export-bar-geo', [
+    {
+      label: 'Export Heatmap CSV',
+      run: () => {
+        const rows = data.heatmap.cells.map((c) => [c.country, c.clade, c.count, c.denominator ?? '', c.prevalence_pct ?? '', c.share_within_r1b_pct ?? '', c.est_living_men ?? '']);
+        downloadCsv('r1b-heatmap.csv', ['country', 'clade', 'count', 'denominator', 'prevalence_pct', 'share_within_r1b_pct', 'est_living_men'], rows, 'Exported r1b-heatmap.csv');
+      },
+    },
+    {
+      label: 'Export Major Clades JSON',
+      run: () => downloadJson('r1b-major-clades.json', provMeta('Aggregate R1b major lineages & country prevalence'), data.major_clades, 'Exported r1b-major-clades.json'),
+    },
+  ]);
   wireShareButton('share-view-btn');
   wireKeyboardShortcuts();
 
