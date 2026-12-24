@@ -178,6 +178,7 @@ def main():
             ok = wait_for(app, "document.body.dataset.atlasReady === 'true'", timeout=10.0)
             assert ok, f"Atlas did not boot cleanly; errors={app.errors}"
             time.sleep(0.25)
+            assert not app.eval("performance.getEntriesByType('resource').some(r => r.name.includes('countries-50m'))"), "countries-50m loaded eagerly on boot!"
 
             tabs = [
                 ("tab-ltt", "01_ltt_desktop.png", "document.querySelectorAll('#ltt-chart svg path').length > 3", "panel-ltt"),
@@ -189,10 +190,14 @@ def main():
 
             for tab_id, fname, check_expr, panel_id in tabs:
                 app.eval(f"document.getElementById('overview-drawer').open = false; document.getElementById('{tab_id}').click();")
+                if tab_id == "tab-ancient":
+                    assert wait_for(app, "document.body.dataset.ancientReady === 'true'", timeout=12.0), "Ancient map did not become ready"
                 time.sleep(0.2)
                 app.eval(f"document.getElementById('{panel_id}').scrollIntoView({{block: 'start'}});")
                 time.sleep(0.2)
                 assert app.eval(check_expr), f"Render assertion failed on {tab_id}: {check_expr}"
+                if tab_id == "tab-ancient":
+                    assert app.eval("performance.getEntriesByType('resource').some(r => r.name.includes('countries-50m'))"), "countries-50m did not load on ancient tab!"
                 shot = app.send("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": False})
                 out_p = VERIFY_DIR / fname
                 out_p.write_bytes(base64.b64decode(shot["data"]))
